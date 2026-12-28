@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Línea de Tiempo de la Humanidad</title>
+<style>
+:root{
+  --bg:#0b0e1a; --panel:#141a2e; --panel2:#1a1f35; --linea:rgba(255,255,255,.12);
+  --verde:#06d6a0; --ambar:#ffd166; --azul:#118ab2; --rojo:#ef476f; --gris:#8a93ab;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:#fff;overflow:hidden;display:flex;flex-direction:column}
+
+header{padding:10px 18px;background:rgba(10,12,25,.95);border-bottom:1px solid var(--linea);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;z-index:10}
+header h1{font-size:1.15rem;background:linear-gradient(90deg,var(--ambar),var(--verde),var(--azul));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.header-derecha{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filtros{display:flex;gap:6px;flex-wrap:wrap}
+.filtros button,.btn-tool{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;padding:7px 13px;border-radius:20px;cursor:pointer;font-size:.8rem;transition:all .25s;font-family:inherit}
+.filtros button:hover,.btn-tool:hover{background:rgba(255,255,255,.2)}
+.filtros button.activo{background:var(--verde);color:var(--bg);font-weight:700;border-color:var(--verde)}
+.btn-tool.ok{border-color:var(--verde);color:var(--verde)}
+.btn-tool.mal{border-color:var(--rojo);color:var(--rojo)}
+#estado{font-size:.72rem;color:var(--gris);white-space:nowrap}
+#inputArchivo{display:none}
+
+/* BUSCADOR */
+.buscador{position:relative}
+.buscador input{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff;padding:8px 14px;border-radius:20px;font-size:.85rem;width:190px;outline:none;font-family:inherit}
+.buscador input:focus{border-color:var(--verde);width:250px}
+.sugerencias{position:absolute;top:110%;right:0;width:340px;max-height:400px;overflow-y:auto;background:var(--panel);border:1px solid rgba(255,255,255,.2);border-radius:12px;box-shadow:0 15px 40px rgba(0,0,0,.6);z-index:100;display:none}
+.sugerencias.visible{display:block}
+.sugerencia{display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06)}
+.sugerencia:hover{background:rgba(6,214,160,.12)}
+.sugerencia img{width:36px;height:54px;border-radius:4px;object-fit:cover;background:#2a2f4a}
+.sugerencia .sin-poster{width:36px;height:54px;border-radius:4px;background:#2a2f4a;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sugerencia .tit{font-weight:600;font-size:.88rem}
+.sugerencia .det{font-size:.75rem;color:var(--gris)}
+.sugerencias .mensaje{padding:12px;font-size:.8rem;color:var(--gris);text-align:center}
+
+/* MODALES */
+.modal-fondo{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-fondo.visible{display:flex}
+.modal{background:var(--panel);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:22px;width:470px;max-width:96vw;max-height:90vh;overflow-y:auto}
+.modal.ancho{width:820px}
+.modal h3{margin-bottom:6px;color:var(--ambar)}
+.modal label{display:block;font-size:.74rem;color:var(--gris);margin:8px 0 3px}
+.modal input[type=text],.modal input[type=password],.modal select,.modal textarea{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px 12px;border-radius:8px;font-size:.86rem;outline:none;font-family:inherit}
+.modal textarea{resize:vertical;min-height:60px;line-height:1.5}
+.modal textarea.lote{min-height:240px;font-family:ui-monospace,Consolas,monospace;font-size:.76rem}
+.modal select option{background:var(--panel)}
+.modal-fila{display:flex;gap:10px}
+.modal-fila>div{flex:1;min-width:0}
+.estrellas-rigor{font-size:1.3rem;cursor:pointer;letter-spacing:4px;user-select:none}
+.estrellas-rigor span{color:rgba(255,255,255,.15)}
+.estrellas-rigor span.llena{color:var(--ambar)}
+.modal-botones{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.modal-botones button{flex:1;padding:10px;border-radius:8px;border:none;cursor:pointer;font-weight:700;min-width:120px;font-family:inherit}
+.btn-guardar{background:var(--verde);color:var(--bg)}
+.btn-cancelar{background:rgba(255,255,255,.1);color:#fff}
+.btn-sec{background:rgba(17,138,178,.25);color:#fff;border:1px solid rgba(17,138,178,.6)!important}
+.aviso-campos{font-size:.72rem;color:var(--gris);margin-top:4px;line-height:1.5}
+.aviso-campos b{color:var(--ambar)}
+#reporte{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:.72rem;color:#c8d0e4;background:rgba(0,0,0,.35);border-radius:8px;padding:10px;max-height:55vh;overflow:auto}
+
+/* PISTA */
+main.pista{flex:1;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;min-height:0;overscroll-behavior-x:contain}
+.pista::-webkit-scrollbar{display:none}
+.pista.arrastrando{cursor:grabbing}
+.cinta{display:flex;align-items:stretch;flex:0 0 auto;position:relative}
+.marcador-siglo{flex-shrink:0;width:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:linear-gradient(180deg,rgba(255,209,102,.18),rgba(17,138,178,.12));border-left:2px solid var(--ambar)}
+.marcador-siglo span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:.7rem;letter-spacing:2px;color:var(--ambar);font-weight:800}
+.marcador-siglo:hover{background:rgba(255,209,102,.32)}
+.vacio{padding:40px;color:var(--gris);font-size:.9rem;align-self:center}
+.chip{display:inline-block;margin:5px 0 0 5px;font-size:.6rem;padding:2px 8px;border-radius:6px;background:rgba(17,138,178,.25);border:1px solid rgba(17,138,178,.5)}
+
+/* TARJETAS */
+.tarjeta{width:230px;flex-shrink:0;position:relative;display:flex;flex-direction:column;background:rgba(255,255,255,.06);border:1px solid var(--linea);border-top:none;transition:width .35s ease;overflow:hidden}
+.tarjeta.fic{border-left:4px solid var(--rojo)}
+.tarjeta.doc{border-left:4px solid var(--azul)}
+.tarjeta.oculta{display:none}
+.tarjeta.abierta{width:540px}
+.tarjeta-cabecera{position:relative;z-index:2;display:flex;flex-direction:column;padding:12px;cursor:pointer;user-select:none;flex:1}
+.tarjeta-cabecera:hover{background:rgba(255,255,255,.08)}
+.tarjeta:not(.abierta) .tarjeta-cabecera{background:linear-gradient(180deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.45) 32%,rgba(0,0,0,0) 60%,rgba(0,0,0,.85) 100%)}
+.tarjeta:not(.abierta) .tarjeta-titulos{background:rgba(0,0,0,.72);padding:8px 10px;margin:-12px -12px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.tarjeta.abierta .tarjeta-titulos{background:none;padding:0;margin:0;border-bottom:none}
+.tarjeta-titulos{position:relative;z-index:3;flex:1;min-width:0}
+.tarjeta-titulos .nombre{color:#fff;font-weight:700;font-size:.98rem;line-height:1.25;text-shadow:0 2px 10px rgba(0,0,0,1)}
+.tarjeta.abierta .tarjeta-titulos .nombre{text-shadow:none}
+.tarjeta-titulos .anio{color:var(--ambar);font-size:.76rem;text-shadow:0 2px 8px rgba(0,0,0,1);font-variant-numeric:tabular-nums}
+.tarjeta.abierta .tarjeta-titulos .anio{text-shadow:none}
+.poster-mini{background:linear-gradient(135deg,#2a2f4a,#1a1f35);background-size:cover;background-position:center top;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.25);font-size:1.4rem}
+.tarjeta:not(.abierta) .poster-mini{position:absolute;inset:0;width:auto;height:auto;z-index:1}
+.tarjeta.abierta .poster-mini{position:static;width:90px;height:135px;border-radius:8px}
+.tarjeta:hover .poster-mini{filter:brightness(1.12)}
+.badge-imdb{display:inline-block;margin-top:5px;font-size:.66rem;font-weight:700;background:#f5c518;color:#000;padding:2px 8px;border-radius:6px}
+
+.valoracion{margin-top:6px;border-left:3px solid var(--ambar);padding:4px 8px;background:rgba(255,209,102,.08);border-radius:0 6px 6px 0}
+.valoracion .v-fuente{font-size:.6rem;letter-spacing:.6px;text-transform:uppercase;color:var(--ambar);font-weight:800;display:block}
+.valoracion .v-texto{font-size:.72rem;color:#c8d0e4;line-height:1.45;overflow:hidden}
+.tarjeta:not(.abierta) .valoracion .v-texto{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-height:2.9em}
+.tarjeta.abierta .valoracion .v-texto{display:block;max-height:none}
+
+.pie-tarjeta{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px}
+.tarjeta:not(.abierta) .pie-tarjeta{background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.6))}
+.flecha{color:var(--gris);font-size:.75rem;transition:transform .3s}
+.tarjeta.abierta .flecha{transform:rotate(180deg)}
+.btn-borrar{background:none;border:none;color:#555;cursor:pointer;font-size:.95rem;padding:2px 6px}
+.btn-borrar:hover{color:var(--rojo)}
+.tarjeta-cuerpo{display:none;background:rgba(0,0,0,.3);border-top:1px solid rgba(255,255,255,.08);max-height:420px;overflow-y:auto}
+.tarjeta.abierta .tarjeta-cuerpo{display:block}
+.cuerpo-inner{padding:14px}
+.info{font-size:.82rem;line-height:1.75;color:#c8d0e4}
+.info strong{color:var(--ambar)}
+.link-video{display:inline-block;margin-top:8px;background:rgba(6,214,160,.15);border:1px solid rgba(6,214,160,.5);color:var(--verde);padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:600;font-size:.8rem}
+.rigor-caja{margin-top:8px;padding:8px 10px;background:rgba(255,255,255,.05);border-radius:8px}
+.rigor-dots{margin-left:8px;letter-spacing:2px}
+.rigor-dots .llena{color:var(--ambar)}
+.rigor-dots .vacia{color:rgba(255,255,255,.15)}
+.rigor-texto{font-size:.72rem;color:var(--gris)}
+
+/* NAVEGACIÓN */
+.barra-navegacion{padding:12px 26px 16px;background:rgba(10,12,25,.95);border-top:1px solid var(--linea);display:flex;align-items:center;gap:14px}
+.nav-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;width:42px;height:42px;border-radius:50%;font-size:1.2rem;cursor:pointer;flex-shrink:0;transition:all .3s}
+.nav-btn:hover{background:var(--verde);color:var(--bg)}
+.progreso-contenedor{flex:1;height:6px;background:rgba(255,255,255,.1);border-radius:3px;cursor:pointer}
+.progreso{height:100%;width:0%;background:linear-gradient(90deg,var(--ambar),var(--verde));border-radius:3px}
+.indicador{font-size:.85rem;color:var(--ambar);font-weight:700;min-width:290px;text-align:right;font-variant-numeric:tabular-nums;line-height:1.25}
+.indicador .epoca-ind{color:var(--gris);font-weight:600}
+body[data-modo="lectura"] .nav-btn{display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌍 Línea de Tiempo de la Humanidad</h1>
+  <div class="header-derecha">
+    <div class="buscador">
+      <input type="text" id="inputBusqueda" placeholder="🔍 Buscar en IMDb…" autocomplete="off">
+      <div class="sugerencias" id="sugerencias"></div>
+    </div>
+    <div class="filtros" id="filtros">
+      <button class="activo" data-filtro="todos">Todos</button>
+      <button data-filtro="fic">🎬 Ficción</button>
+      <button data-filtro="doc">🎥 Documental</button>
+    </div>
+    <button class="btn-tool" id="btnManual" title="Añadir obra (Ctrl+M)">➕ Manual</button>
+    <button class="btn-tool" id="btnLote" title="Carga masiva / pegar">📚 Carga masiva</button>
+    <button class="btn-tool" id="btnVerificar" title="Comprobar la lista">✅ Verificar</button>
+    <button class="btn-tool" id="btnVerCSV" title="Ver el CSV exacto">📄 Ver CSV</button>
+    <button class="btn-tool" id="btnSincronizar" title="Bajar la lista de GitHub">☁️ Bajar</button>
+    <button class="btn-tool" id="btnSubir" title="Subir la lista a GitHub">⬆️ Subir</button>
+    <button class="btn-tool" id="btnToken" title="Guardar token de GitHub">🔑 Token</button>
+    <button class="btn-tool" id="btnLectura" title="HTML autónomo de solo lectura">🧾 Exportar lectura</button>
+    <button class="btn-tool" id="btnImportar" title="Cargar CSV desde archivo(s)">⬆️ Importar</button>
+    <input type="file" id="inputArchivo" accept=".csv,.txt" multiple>
+    <span id="estado">☁️ sin configurar</span>
+  </div>
+</header>
+
+<!-- MODAL: obra -->
+<div class="modal-fondo" id="modalFondo">
+  <div class="modal">
+    <h3 id="modalTitulo">➕ Agregar obra</h3>
+    <div class="aviso-campos">Periodo: acepta <b>1880s</b>, <b>1846-1869</b>, <b>s. XIX</b>, <b>480 a.C.</b> → se guarda como <b>-1880 – -1870</b> / <b>+1954</b>.</div>
+    <div class="modal-fila">
+      <div><label>ÉPOCA</label><select id="mEpoca"></select></div>
+      <div><label>TIPO</label><select id="mTipo"><option value="fic">Película</option><option value="doc">Documental</option></select></div>
+    </div>
+    <label>nombre</label><input type="text" id="mNombre">
+    <div class="modal-fila">
+      <div><label>PUNTUACIÓN EN IMDb</label><input type="text" id="mImdb"></div>
+      <div><label>año de estreno</label><input type="text" id="mAño"></div>
+      <div><label>duración</label><input type="text" id="mDuracion"></div>
+    </div>
+    <label>Director</label><input type="text" id="mDirector">
+    <label>Periodo retratado</label><input type="text" id="mPeriodo" placeholder="1880s · 480 a.C. · s. XIX">
+    <label>Rigor Histórico (1–10)</label><div class="estrellas-rigor" id="mRigor"></div>
+    <label>Link</label><input type="text" id="mLink" placeholder="https://…">
+    <label>sinopsis</label><textarea id="mSinopsis"></textarea>
+    <label>NOTA</label><textarea id="mNota"></textarea>
+    <input type="hidden" id="mImdbID"><input type="hidden" id="mPoster">
+    <div class="modal-botones">
+      <button class="btn-cancelar" id="btnCancelar">Cancelar</button>
+      <button class="btn-guardar" id="btnGuardar">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: carga masiva -->
+<div class="modal-fondo" id="loteFondo">
+  <div class="modal ancho">
+    <h3>📚 Carga masiva</h3>
+    <div class="aviso-campos">Pega filas enteras del CSV (con o sin cabecera). Se aceptan <b>;</b>, <b>,</b> o <b>|</b> como separador.</div>
+    <div class="modal-fila">
+      <div><label>ÉPOCA destino</label><select id="loteEpoca"></select></div>
+      <div><label>TIPO por defecto</label><select id="loteTipo"><option value="fic">Película</option><option value="doc">Documental</option></select></div>
+    </div>
+    <label>Contenido pegado</label>
+    <textarea id="loteTexto" class="lote"></textarea>
+    <div class="modal-botones">
+      <button class="btn-sec" id="loteNormalizar">🧹 Normalizar</button>
+      <button class="btn-cancelar" id="loteCerrar">Cancelar</button>
+      <button class="btn-guardar" id="loteGo">⬇️ Cargar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: reporte -->
+<div class="modal-fondo" id="csvFondo">
+  <div class="modal ancho">
+    <h3 id="csvTitulo">📄 CSV</h3>
+    <div class="aviso-campos">Cabecera canónica: 13 columnas, delimitador <b>;</b>, BOM UTF-8.</div>
+    <div id="reporte"></div>
+    <div class="modal-botones"><button class="btn-cancelar" id="csvCerrar">Cerrar</button></div>
+  </div>
+</div>
+
+<main class="pista" id="pista"></main>
+
+<div class="barra-navegacion">
+  <button class="nav-btn" id="btnIzq">‹</button>
+  <div class="progreso-contenedor" id="progresoContenedor"><div class="progreso" id="progreso"></div></div>
+  <button class="nav-btn" id="btnDer">›</button>
+  <div class="indicador" id="indicador">—</div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIGURACIÓN — edita sólo este bloque
+   ============================================================ */
+const GH = {
+  owner : "PON-TU-USUARIO",
+  repo  : "linea-de-tiempo",
+  rama  : "main",
+  ruta  : "listafinal.csv",
+  autoMs: 45000          // 0 = guardado sólo manual
+};
+const OMDB_KEY   = "3f6a2893";
+const LECTURA_CON_FILTROS = true;
+const PERIODO_CANONICO = true;   // escribe "-73 – -71" / "+1954" en el CSV
+
+/* ============================================================
+   ESQUEMA CANÓNICO — 13 columnas, delimitador ";"
+   ============================================================ */
+const CAMPOS = [
+  {k:"epoca",      h:"ÉPOCA"},
+  {k:"nombre",     h:"nombre"},
+  {k:"imdb",       h:"PUNTUACIÓN EN IMDb"},
+  {k:"anioEstreno",h:"año de estreno"},
+  {k:"duracion",   h:"duración"},
+  {k:"director",   h:"Director"},
+  {k:"periodo",    h:"Periodo retratado"},
+  {k:"rigor",      h:"Rigor Histórico"},
+  {k:"link",       h:"Link"},
+  {k:"sinopsis",   h:"sinopsis"},
+  {k:"imdbID",     h:"imdbID"},
+  {k:"tipo",       h:"TIPO"},
+  {k:"nota",       h:"NOTA"}
+];
+const CABECERA = CAMPOS.map(c=>c.h);
+const DELIM = ";";
+const TIPO_CSV = { fic:"Película", doc:"Documental" };
+
+const ALIAS = {
+  epoca:["EPOCA","ERA","PERIODO HISTORICO","TIMELINE"],
+  nombre:["NOMBRE","TITULO","TITLE","PELICULA","OBRA","FILM"],
+  imdb:["PUNTUACION EN IMDB","IMDB","RATING","PUNTUACION IMDB","IMDB RATING"],
+  anioEstreno:["AÑO DE ESTRENO","ANIO","AÑO","YEAR","ESTRENO"],
+  duracion:["DURACION","RUNTIME"],
+  director:["DIRECTOR","DIRIGIDA POR","DIRECTED BY"],
+  periodo:["PERIODO RETRATADO","PERIODO","EPOCA RETRATADA"],
+  rigor:["RIGOR HISTORICO","RIGOR","PRECISION HISTORICA"],
+  link:["LINK","ENLACE","URL","TRAILER","URL VIDEO"],
+  sinopsis:["SINOPSIS","PLOT","ARGUMENTO","DESCRIPCION"],
+  imdbID:["IMDBID","IMDB ID","ID IMDb"],
+  tipo:["TIPO","TYPE","FORMATO"],
+  nota:["NOTA","VALORACION","OPINION","NOTA DEL CRITICO","COMENTARIO"]
+};
+const MAPA_ALIAS = (()=>{const m={};for(const k in ALIAS)ALIAS[k].forEach(a=>m[normKey(a)]=k);return m;})();
+
+/* ============================================================
+   UTILIDADES
+   ============================================================ */
+const $ = id => document.getElementById(id);
+function norm(s){ return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toUpperCase(); }
+function normKey(s){ return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]/gu,"").toUpperCase(); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function csvEsc(v){ v=String(v==null?"":v); return /[",\n\r]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+function detectarDelimitador(texto){
+  const l = texto.replace(/^\uFEFF/,"").split(/\r?\n/).find(x=>x.trim()!=="") || "";
+  const res={";":0,",":0,"\t":0,"|":0}; let com=false;
+  for(const c of l){ if(c==='"'){com=!com;continue;} if(!com && res.hasOwnProperty(c)) res[c]++; }
+  if(res["|"]>0) return "|";
+  if(res["\t"]>0 && res["\t"]>=res[";"] && res["\t"]>=res[","]) return "\t";
+  return res[";"] >= res[","] ? ";" : ",";
+}
+function parseCSV(texto, delim){
+  texto = String(texto||"").replace(/^\uFEFF/,"");
+  delim = delim || detectarDelimitador(texto);
+  const filas=[]; let fila=[], campo="", enq=false;
+  for(let i=0;i<texto.length;i++){
+    const c=texto[i];
+    if(enq){
+      if(c==='"'){ if(texto[i+1]==='"'){ campo+='"'; i++; } else enq=false; }
+      else campo+=c;
+    } else {
+      if(c==='"') enq=true;
+      else if(c===delim){ fila.push(campo); campo=""; }
+      else if(c==="\n"||c==="\r"){
+        if(c==="\r"&&texto[i+1]==="\n") i++;
+        fila.push(campo);
+        if(fila.some(x=>x.trim()!=="")) filas.push(fila);
+        fila=[]; campo="";
+      } else campo+=c;
+    }
+  }
+  if(campo!==""||fila.length){ fila.push(campo); if(fila.some(x=>x.trim()!=="")) filas.push(fila); }
+  return filas;
+}
+function decodificar(buf){
+  let txt = new TextDecoder("utf-8").decode(buf);
+  if(txt.includes("\uFFFD")){
+    try{ const alt = new TextDecoder("windows-1252").decode(buf); if(!alt.includes("\uFFFD")) txt = alt; }catch(e){}
+  }
+  return txt.replace(/^\uFEFF/,"");
+}
+const leerTexto = file => decodificar(file.arrayBuffer());
+
+/* ============================================================
+   FECHAS — formato astronómico: negativo = a.C., positivo = d.C.
+   ============================================================ */
+function romano2int(s){
+  s = String(s||"").toUpperCase().replace(/[^IVXL]/g,"");
+  if(!s) return 0;
+  const val={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};
+  let total=0, prev=0;
+  for(let i=s.length-1;i>=0;i--){ const v=val[s[i]]; if(v<prev) total-=v; else { total+=v; prev=v; } }
+  return total;
+}
+function romano(n){
+  const m=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
+  let s="", r=Math.max(1,n); m.forEach(([v,simb])=>{ while(r>=v){ s+=simb; r-=v; } }); return s;
+}
+function parsePeriodo(txt){
+  if(txt==null) return null;
+  let t = String(txt).trim();
+  if(!t) return null;
+  const low = t.toLowerCase();
+  const esAC = /(-\s?\d)|\b(a\.?\s?c\.?|a\.?\s?e\.?c\.?|antes de cristo|bce|\bbc)\b/i.test(low);
+  let ini=null, fin=null;
+
+  const mSig = low.match(/\b(?:siglos?|s\.)\s*([ivxlcdm]+)\s*(?:[-–aA]?|al)?\s*(?:siglos?|s\.?)?\s*([ivxlcdm]+)?/);
+  if(mSig){ const a=romano2int(mSig[1]); if(a){ const b=mSig[2]?Math.max(a,romano2int(mSig[2])):a; ini=(a-1)*100+1; fin=b*100; } }
+
+  if(ini===null){ const mDec = t.match(/\b(\d{1,4})\s*'?\s?s\b/i); if(mDec){ const d=parseInt(mDec[1],10); ini=d; fin=d+10; } }
+
+  if(ini===null){
+    const nums = (t.match(/-?\d{1,5}/g)||[]).map(Number).filter(n=>!isNaN(n));
+    if(nums.length){ let a=nums[0], b=nums.length>1?nums[1]:a; if(a>b){const x=a;a=b;b=x;} ini=a; fin=b; }
+  }
+  if(ini===null) return null;
+  if(esAC){ ini=-Math.abs(ini); fin=-Math.abs(fin); }
+  if(ini>fin){ const x=ini; ini=fin; fin=x; }
+  return { ini, fin };
+}
+function conSigno(n){ return n<0 ? "-"+Math.abs(n) : "+"+n; }
+function etiquetaPeriodo(ini, fin){
+  if(ini===null||ini===undefined) return "";
+  return ini===fin ? conSigno(ini) : conSigno(ini)+" – "+conSigno(fin);
+}
+function sigloDe(anio){
+  if(anio===null||anio===undefined||isNaN(anio)) return null;
+  return anio<=0 ? Math.floor((-anio-1)/100)+1 : Math.floor((anio-1)/100)+1;
+}
+function etiquetaSiglo(anio){
+  const s = sigloDe(anio);
+  if(s===null) return "Sin fecha";
+  return "Siglo "+romano(s)+(anio<=0?" a.C.":" d.C.");
+}
+
+/* ============================================================
+   ÉPOCAS dinámicas
+   ============================================================ */
+const EPOCAS_BASE = ["Edad Antigua","Edad Media","Renacimiento","Era Revolucionaria","Guerras Mundiales","Era Contemporánea"];
+let epocas = EPOCAS_BASE.map(s=>({subtitulo:s, filas:[]}));
+function resetEpocas(){ epocas = EPOCAS_BASE.map(s=>({subtitulo:s, filas:[]})); }
+function epocaDe(n){ const k=normKey(n); return epocas.find(e=>normKey(e.subtitulo)===k)||null; }
+function registrarEpoca(n){
+  const s = String(n==null?"":n).trim() || "Sin época";
+  let ep = epocaDe(s);
+  if(!ep){ ep = {subtitulo:s, filas:[]}; epocas.push(ep); }
+  return ep;
+}
+
+/* ============================================================
+   FILAS
+   ============================================================ */
+function filaNueva(){
+  return { epoca:"", nombre:"", imdb:"", anioEstreno:"", duracion:"", director:"",
+           periodo:"", rigor:0, link:"", sinopsis:"", imdbID:"", tipo:"fic", nota:"",
+           poster:"", periodoRaw:"", __epoca:"" };
+}
+function normalizarFila(f){
+  const base = filaNueva();
+  Object.keys(f||{}).forEach(k=>{ base[k]=f[k]; });
+  base.rigor = Math.max(0, Math.min(10, parseInt(base.rigor,10)||0));
+  base.tipo  = /doc/i.test(normKey(base.tipo)) ? "doc" : "fic";
+  ["nombre","imdb","anioEstreno","duracion","director","periodo","link","sinopsis","imdbID","nota","poster","epoca"]
+    .forEach(k=> base[k]=String(base[k]==null?"":base[k]).trim());
+  const r = parsePeriodo(base.periodo);
+  if(r) base.periodoRaw = base.periodo, base.periodo = etiquetaPeriodo(r.ini, r.fin);
+  else base.periodoRaw = "";
+  return base;
+}
+function claveDUP(f){ return f.imdbID || (normKey(f.nombre)+"|"+(f.anioEstreno||"")); }
+function fusionar(destino, origen){
+  origen.forEach(o=>{
+    const f = normalizarFila(o);
+    if(!f.nombre) return;
+    const i = destino.findIndex(x=>(x.imdbID&&f.imdbID&&x.imdbID===f.imdbID)
+                                || (normKey(x.nombre)===normKey(f.nombre) && (x.anioEstreno||"")===(f.anioEstreno||"")));
+    if(i>=0) destino[i] = Object.assign(filaNueva(), destino[i], f);
+    else destino.push(f);
+  });
+}
+function campoDe(f,k,epoca){
+  if(k==="epoca") return epoca || f.epoca || "";
+  if(k==="tipo")  return TIPO_CSV[f.tipo] || "Película";
+  if(k==="periodo") return PERIODO_CANONICO ? (f.periodo || "") : (f.periodoRaw || f.periodo || "");
+  if(k==="rigor") return f.rigor || "";
+  return f[k]==null ? "" : f[k];
+}
+function masterCSV(){
+  const lineas=[CABECERA.join(DELIM)];
+  epocas.forEach(ep=>ep.filas.forEach(f=>lineas.push(CAMPOS.map(c=>csvEsc(campoDe(f,c.k,ep.subtitulo))).join(DELIM))));
+  return lineas.join("\r\n");
+}
+function csvAFilas(texto, epocaDefecto){
+  const matriz = parseCSV(texto);
+  if(!matriz.length) return [];
+  const primera = matriz[0].map(c=>MAPA_ALIAS[normKey(c)]);
+  let claves, datos;
+  if(primera.filter(Boolean).length>=2){ claves = matriz[0].map(c=>MAPA_ALIAS[normKey(c)]||null); datos = matriz.slice(1); }
+  else { claves = CAMPOS.map(c=>c.k); datos = matriz; }
+  const salida=[];
+  datos.forEach(fila=>{
+    if(!fila.some(c=>String(c||"").trim()!=="")) return;
+    const o=filaNueva();
+    fila.forEach((v,i)=>{ const k=claves[i]; if(k) o[k]=v; });
+    if(!o.epoca) o.epoca = epocaDefecto || "";
+    salida.push(normalizarFila(o));
+  });
+  return salida.filter(f=>f.nombre);
+}
+function fusionarTodo(filas){
+  const grupos={};
+  filas.forEach(f=>{ const ep = epocaDe(f.epoca) || registrarEpoca(f.epoca);
+    (grupos[ep.subtitulo]=grupos[ep.subtitulo]||[]).push(f); });
+  Object.keys(grupos).forEach(s=>fusionar(epocaDe(s).filas, grupos[s]));
+  guardarLocal();
+}
+
+/* ============================================================
+   GITHUB — lectura pública (raw) + escritura con token
+   ============================================================ */
+const TOKEN_KEY = "gh_token";
+const GH_API = "https://api.github.com";
+const urlRaw   = () => `https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.rama}/${GH.ruta}`;
+const urlPages = () => `https://${GH.owner}.github.io/${GH.repo}/${GH.ruta}`;
+const GH_ok = () => GH.owner && GH.repo && !/PON-TU-USUARIO/i.test(GH.owner);
+const tokenGH = () => localStorage.getItem(TOKEN_KEY) || "";
+function hdrs(json){
+  const h = { "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28" };
+  if(json) h["Content-Type"]="application/json";
+  const t = tokenGH(); if(t) h["Authorization"]="Bearer "+t;
+  return h;
+}
+function setEstado(txt, ok){
+  const n=$("estado"); if(!n) return;
+  n.textContent = txt;
+  const b=$("btnSubir"); if(b){ b.classList.remove("ok","mal"); if(ok===1) b.classList.add("ok"); if(ok===2) b.classList.add("mal"); }
+}
+let shaBase=null, sucioNube=false, timerNube=null, ultimoShaLocal=null;
+
+async function leerNube(){
+  if(!GH_ok()){ setEstado("⚠️ configura GH.owner y GH.repo",2); return 0; }
+  setEstado("☁️ bajando…",0);
+  let r;
+  try{ r = await fetch(urlRaw()+"?t="+Date.now(), {cache:"no-store"}); }
+  catch(e){ r = await fetch(urlPages()+"?t="+Date.now(), {cache:"no-store"}); }
+  if(r.status===404){ setEstado("☁️ vacío (sin "+GH.ruta+")",1); return 0; }
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  const filas = csvAFilas(decodificar(await r.arrayBuffer()), "");
+  fusionarTodo(filas);
+  await obtenerSha();
+  setEstado("☁️ "+filas.length+" obras · "+new Date().toLocaleTimeString(),1);
+  return filas.length;
+}
+async function obtenerSha(){
+  if(!tokenGH()) { shaBase=null; return null; }
+  try{
+    const r = await fetch(`${GH_API}/repos/${GH.owner}/${GH.repo}/contents/${GH.ruta}?ref=${GH.rama}`, {headers:hdrs(false)});
+    shaBase = r.ok ? (await r.json()).sha : null;
+  }catch(e){ shaBase=null; }
+  return shaBase;
+}
+function b64utf8(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin=""; const CH=0x8000;
+  for(let i=0;i<bytes.length;i+=CH) bin += String.fromCharCode.apply(null, bytes.subarray(i,i+CH));
+  return btoa(bin);
+}
+async function escribirNube(){
+  if(!tokenGH()){ setEstado("🔑 falta token",2); alert("Guarda antes un token de GitHub (botón 🔑)."); return; }
+  const csv = "\uFEFF"+masterCSV();
+  const n = epocas.reduce((a,e)=>a+e.filas.length,0);
+  const body = { branch:GH.rama, content:b64utf8(csv),
+    message:"Actualiza "+GH.ruta+" · "+n+" obras · "+new Date().toISOString().slice(0,16).replace("T"," ") };
+  if(shaBase) body.sha = shaBase;
+
+  const put = b => fetch(`${GH_API}/repos/${GH.owner}/${GH.repo}/contents/${GH.ruta}`,
+                          {method:"PUT", headers:hdrs(true), body:JSON.stringify(b)});
+  let r = await put(body);
+  if(r.status===409){ await obtenerSha(); body.sha=shaBase; r = await put(body); }
+
+  if(r.ok){
+    const j = await r.json();
+    shaBase = j.content ? j.content.sha : shaBase;
+    sucioNube=false;
+    setEstado("☁️ subido · "+new Date().toLocaleTimeString(),1);
+  } else if(r.status===401||r.status===403){ setEstado("🔑 token inválido/sin permiso",2); }
+  else { setEstado("⚠️ GitHub "+r.status,2); }
+}
+function marcarCambioNube(){
+  sucioNube=true;
+  clearTimeout(timerNube);
+  if(GH.autoMs) timerNube=setTimeout(escribirNube, GH.autoMs);
+}
+function guardarLocal(){
+  try{ const d={}; epocas.forEach(e=>d[e.subtitulo]=e.filas); localStorage.setItem("filasCSV", JSON.stringify(d)); }catch(e){}
+}
+function cargarLocal(){
+  try{ const d=JSON.parse(localStorage.getItem("filasCSV")||"{}");
+       Object.keys(d).forEach(s=>fusionar(registrarEpoca(s).filas, d[s].map(normalizarFila))); }catch(e){}
+}
+
+/* ============================================================
+   OMDb
+   ============================================================ */
+const OMDB = "https://www.omdbapi.com/?apikey="+OMDB_KEY;
+async function omdbJSON(params){
+  try{ const r=await fetch(OMDB+"&"+params,{cache:"no-store"}); const j=await r.json(); return (j&&j.Response==="True")?j:null; }
+  catch(e){ return null; }
+}
+function aplicarOMDbAFila(f,j){
+  if(!j) return false;
+  f.imdbID = j.imdbID || f.imdbID;
+  if(!f.nombre && j.Title) f.nombre=j.Title;
+  if((!f.imdb||f.imdb==="N/D") && j.imdbRating && j.imdbRating!=="N/A") f.imdb=j.imdbRating;
+  if(!f.anioEstreno && j.Year) f.anioEstreno=j.Year;
+  if((!f.duracion||f.duracion==="N/A") && j.Runtime && j.Runtime!=="N/A") f.duracion=j.Runtime;
+  if(!f.director && j.Director && j.Director!=="N/A") f.director=j.Director;
+  if(!f.sinopsis && j.Plot && j.Plot!=="N/A") f.sinopsis=j.Plot;
+  if(!f.poster && j.Poster && j.Poster!=="N/A") f.poster=j.Poster;
+  return true;
+}
+async function autocompletarOMDb(){
+  let hechos=0;
+  for(const ep of epocas) for(const f of ep.filas){
+    if(f.imdbID && !f.__completo){
+      const j = await omdbJSON("i="+encodeURIComponent(f.imdbID)+"&plot=short");
+      if(aplicarOMDbAFila(f,j)){ f.__completo=true; hechos++; }
+      await new Promise(r=>setTimeout(r,120));
+    }
+  }
+  if(hechos){ guardarLocal(); renderizar(); marcarCambioNube(); }
+}
+
+/* ============================================================
+   BUSCADOR
+   ============================================================ */
+let timerBusca=null;
+$("inputBusqueda").addEventListener("input",()=>{
+  clearTimeout(timerBusca);
+  const q=$("inputBusqueda").value.trim();
+  if(q.length<3){ $("sugerencias").classList.remove("visible"); return; }
+  timerBusca=setTimeout(()=>buscarOMDb(q),350);
+});
+async function buscarOMDb(q){
+  const caja=$("sugerencias");
+  caja.innerHTML='<div class="mensaje">Buscando…</div>'; caja.classList.add("visible");
+  const j=await omdbJSON("s="+encodeURIComponent(q));
+  const lista=(j&&j.Search)?j.Search.slice(0,8):[];
+  if(!lista.length){ caja.innerHTML='<div class="mensaje">Sin resultados</div>'; return; }
+  caja.innerHTML=lista.map(r=>
+    '<div class="sugerencia" data-id="'+esc(r.imdbID)+'">'
+    +((r.Poster&&r.Poster!=="N/A")?'<img src="'+esc(r.Poster)+'" alt="">':'<div class="sin-poster">🎬</div>')
+    +'<div><div class="tit">'+esc(r.Title)+'</div><div class="det">'+esc(r.Year||"")+' · '+esc(r.imdbID)+'</div></div></div>').join("");
+}
+$("sugerencias").addEventListener("click",e=>{
+  const s=e.target.closest(".sugerencia"); if(!s) return;
+  $("sugerencias").classList.remove("visible");
+  abrirModal({imdbID:s.dataset.id});
+});
+document.addEventListener("click",e=>{ if(!e.target.closest(".buscador")) $("sugerencias").classList.remove("visible"); });
+
+/* ============================================================
+   MODAL: obra
+   ============================================================ */
+function poblarSelectEpocas(sel){
+  const valor = sel.value;
+  sel.innerHTML = epocas.map(e=>'<option value="'+esc(e.subtitulo)+'">'+esc(e.subtitulo)+"</option>").join("");
+  if(valor) sel.value = valor;
+}
+function pintarRigor(valor){
+  const n=Math.max(0,Math.min(10,parseInt(valor,10)||0));
+  let h="";
+  for(let i=1;i<=10;i++) h+='<span data-v="'+i+'" class="'+(i<=n?"llena":"")+'">●</span>';
+  const caja=$("mRigor"); caja.innerHTML=h; caja.dataset.valor=n;
+}
+function abrirModal(pref){
+  pref=pref||{};
+  $("mNombre").value=pref.nombre||""; $("mImdb").value=pref.imdb||"";
+  $("mAño").value=pref.anioEstreno||""; $("mDuracion").value=pref.duracion||"";
+  $("mDirector").value=pref.director||""; $("mPeriodo").value=pref.periodo||"";
+  $("mLink").value=pref.link||""; $("mSinopsis").value=pref.sinopsis||"";
+  $("mNota").value=pref.nota||""; $("mImdbID").value=pref.imdbID||"";
+  $("mPoster").value=pref.poster||""; $("mTipo").value=pref.tipo||"fic";
+  poblarSelectEpocas($("mEpoca"));
+  if(pref.epoca && epocaDe(pref.epoca)) $("mEpoca").value=pref.epoca;
+  pintarRigor(pref.rigor||0);
+  $("modalFondo").classList.add("visible"); $("mNombre").focus();
+}
+$("mRigor").addEventListener("click",e=>{
+  const s=e.target.closest("span[data-v]"); if(!s) return;
+  const v=+s.dataset.v, cur=+$("mRigor").dataset.valor;
+  pintarRigor(v===cur?0:v);
+});
+$("btnManual").addEventListener("click",()=>abrirModal({ epoca:epocas[0].subtitulo }));
+$("btnCancelar").addEventListener("click",()=>$("modalFondo").classList.remove("visible"));
+$("modalFondo").addEventListener("click",e=>{ if(e.target===$("modalFondo")) $("modalFondo").classList.remove("visible"); });
+$("btnGuardar").addEventListener("click",()=>{
+  const f = normalizarFila({
+    epoca:$("mEpoca").value, nombre:$("mNombre").value, imdb:$("mImdb").value,
+    anioEstreno:$("mAño").value, duracion:$("mDuracion").value, director:$("mDirector").value,
+    periodo:$("mPeriodo").value, rigor:$("mRigor").dataset.valor, link:$("mLink").value,
+    sinopsis:$("mSinopsis").value, imdbID:$("mImdbID").value, poster:$("mPoster").value,
+    tipo:$("mTipo").value, nota:$("mNota").value
+  });
+  if(!f.nombre){ alert("El nombre es obligatorio."); $("mNombre").focus(); return; }
+  const ep = registrarEpoca(f.epoca);
+  f.epoca = ep.subtitulo;
+  fusionar(ep.filas,[f]);
+  $("modalFondo").classList.remove("visible");
+  cambio(); renderizar();
+  if(f.imdbID) autocompletarOMDb();
+});
+
+/* ============================================================
+   MODAL: carga masiva
+   ============================================================ */
+function parseLineaLote(linea){
+  let partes;
+  const d = detectarDelimitador(linea);
+  if(d==="|") partes = linea.split("|").map(s=>s.trim());
+  else partes = parseCSV(linea,d)[0].map(s=>String(s==null?"":s).trim());
+  partes = partes.filter(p=>p!=="");
+  const f=filaNueva(); const sueltos=[];
+  partes.forEach(p=>{
+    if(/^tt\d+$/i.test(p)&&!f.imdbID) f.imdbID=p;
+    else if(/^\d{4}$/.test(p)&&!f.anioEstreno) f.anioEstreno=p;
+    else if(/^\d{1,2}$/.test(p)&&!f.rigor) f.rigor=parseInt(p,10);
+    else if(parsePeriodo(p)&&!f.periodo) f.periodo=p;
+    else sueltos.push(p);
+  });
+  if(!f.nombre&&sueltos.length) f.nombre=sueltos.shift();
+  if(!f.anioEstreno&&sueltos.length&&/^\d{4}/.test(sueltos[0])) f.anioEstreno=sueltos.shift();
+  if(!f.director&&sueltos.length>1) f.director=sueltos.shift();
+  if(sueltos.length) f.nota=sueltos.join(" | ");
+  return f;
+}
+$("btnLote").addEventListener("click",()=>{ poblarSelectEpocas($("loteEpoca")); $("loteFondo").classList.add("visible"); $("loteTexto").focus(); });
+$("loteCerrar").addEventListener("click",()=>$("loteFondo").classList.remove("visible"));
+$("loteFondo").addEventListener("click",e=>{ if(e.target===$("loteFondo")) $("loteFondo").classList.remove("visible"); });
+$("loteNormalizar").addEventListener("click",()=>{
+  const ep=$("loteEpoca").value, tipo=$("loteTipo").value;
+  $("loteTexto").value = $("loteTexto").value.split(/\r?\n/).filter(l=>l.trim()).map(l=>{
+    const f=parseLineaLote(l); f.epoca=ep; f.tipo=tipo;
+    return CAMPOS.map(c=>campoDe(f,c.k,ep)).join(DELIM);
+  }).join("\n");
+});
+$("loteGo").addEventListener("click",()=>{
+  const ep=registrarEpoca($("loteEpoca").value), tipo=$("loteTipo").value;
+  const nuevas=$("loteTexto").value.split(/\r?\n/).filter(l=>l.trim()).map(l=>{
+    const f=parseLineaLote(l); f.epoca=ep.subtitulo; if(tipo) f.tipo=tipo; return f;
+  });
+  fusionar(ep.filas,nuevas);
+  $("loteFondo").classList.remove("visible"); $("loteTexto").value="";
+  cambio(); renderizar(); autocompletarOMDb();
+});
+
+/* ============================================================
+   VERIFICAR / VER CSV
+   ============================================================ */
+function verificarDatos(){
+  const p=[], vistos=new Map();
+  epocas.forEach(ep=>ep.filas.forEach(f=>{
+    if(!f.nombre) p.push("· fila sin nombre en "+ep.subtitulo);
+    const k=claveDUP(f);
+    if(vistos.has(k)) p.push("· duplicado: "+f.nombre);
+    vistos.set(k,1);
+    if(f.imdbID && !/^tt\d+$/i.test(f.imdbID)) p.push("· imdbID inválido: "+f.imdbID);
+    if(!parsePeriodo(f.periodo)) p.push("· periodo no reconocible: '"+f.periodoRaw+"' ("+f.nombre+")");
+    if(f.rigor<0||f.rigor>10) p.push("· rigor fuera de 1–10: "+f.nombre);
+    if(f.anioEstreno && !/^\d{4}/.test(f.anioEstreno)) p.push("· año de estreno raro: '"+f.anioEstreno+"'");
+  }));
+  return p;
+}
+$("btnVerificar").addEventListener("click",()=>{
+  const p=verificarDatos();
+  const resumen=epocas.map(e=>e.subtitulo+": "+e.filas.length).join("  ·  ");
+  const total=epocas.reduce((a,e)=>a+e.filas.length,0);
+  $("csvTitulo").textContent="✅ Verificación · "+total+" obras";
+  $("reporte").textContent = resumen+"\n\n"+(p.length? p.length+" incidencias:\n"+p.slice(0,400).join("\n") : "✅ Sin incidencias");
+  $("csvFondo").classList.add("visible");
+});
+$("btnVerCSV").addEventListener("click",()=>{
+  const txt=masterCSV().split(/\r?\n/);
+  const resumen=epocas.map(e=>e.subtitulo+": "+e.filas.length).join("  ·  ");
+  $("csvTitulo").textContent="📄 CSV · "+epocas.reduce((a,e)=>a+e.filas.length,0)+" filas";
+  $("reporte").textContent=resumen+"\n\n"+txt.slice(0,30).join("\n")+(txt.length>30?"\n… ("+(txt.length-30)+" filas más)":"");
+  $("csvFondo").classList.add("visible");
+});
+$("csvCerrar").addEventListener("click",()=>$("csvFondo").classList.remove("visible"));
+
+/* ============================================================
+   TOKEN
+   ============================================================ */
+$("btnToken").addEventListener("click",async()=>{
+  const t = prompt("Token de GitHub (classic, scope public_repo).\nSe guarda SÓLO en este navegador, nunca en el HTML.", tokenGH());
+  if(t===null) return;
+  localStorage.setItem(TOKEN_KEY, t.trim());
+  const r = await fetch(GH_API+"/user",{headers:hdrs(false)});
+  setEstado(r.ok ? "🔑 "+(await r.json()).login : "🔑 token inválido", r.ok?1:2);
+});
+$("btnSincronizar").addEventListener("click",async()=>{
+  if(!confirm("¿Descartar cambios locales y bajar la lista de GitHub?")) return;
+  resetEpocas(); localStorage.removeItem("filasCSV");
+  try{ await leerNube(); renderizar(); autocompletarOMDb(); }catch(e){ setEstado("⚠️ "+e.message,2); }
+});
+$("btnSubir").addEventListener("click",escribirNube);
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const pista = $("pista");
+const RIGOR_TEXTOS=["","1 · Muy libre (fantasía)","2 · Licencia evidente","3 · Libre","4 · Algo libre","5 · Fidedigna",
+  "6 · Fidedigna+","7 · Rigurosa","8 · Muy rigurosa","9 · Casi documental","10 · Rigor documental"];
+function rigorHTML(rigor){
+  const n=Math.max(0,Math.min(10,parseInt(rigor)||0));
+  if(!n) return "";
+  let d="";
+  for(let i=1;i<=10;i++) d+='<span class="'+(i<=n?"llena":"vacia")+'">●</span>';
+  return '<div class="rigor-caja"><strong>Rigor Histórico:</strong> <b style="color:#ffd166">'+n+"/10</b><span class=\"rigor-dots\">"+d
+        +'</span><div class="rigor-texto">'+(RIGOR_TEXTOS[n]||"")+"</div></div>";
+}
+function tarjetaHTML(f,epoca){
+  const r = parsePeriodo(f.periodo);
+  const ini = r ? r.ini : "";
+  const fin = r ? r.fin : "";
+  const per = r ? etiquetaPeriodo(r.ini,r.fin) : "";
+  const estiloP = f.poster ? "background-image:url('"+esc(f.poster)+"')" : "";
+  const fb = f.poster ? "" : (f.tipo==="doc"?"🎥":"🎬");
+  const badge = f.imdb && f.imdb!=="N/D" ? '<span class="badge-imdb">★ IMDb '+esc(f.imdb)+"</span>" : "";
+  const chip = epoca ? '<span class="chip">'+esc(epoca)+"</span>" : "";
+  const link = f.link ? '<a class="link-video" href="'+esc(f.link)+'" target="_blank" rel="noopener">▶ Ver video</a>' : "";
+  const nota = f.nota ? '<div class="valoracion"><span class="v-fuente">NOTA</span><div class="v-texto">'+esc(f.nota)+"</div></div>" : "";
+  const sig = r ? etiquetaSiglo(r.ini) : "";
+
+  return '<div class="tarjeta '+f.tipo+'" data-anio="'+ini+'" data-aniofin="'+fin+'" data-epoca="'+esc(epoca)+'">'
+    + '<div class="poster-mini" style="'+estiloP+'">'+fb+"</div>"
+    + '<div class="tarjeta-cabecera"><div class="tarjeta-titulos">'
+      + '<div class="nombre">'+esc(f.nombre||"—")+"</div>"
+      + '<div class="anio" title="'+esc(sig)+(f.periodoRaw?' · original: '+esc(f.periodoRaw):"")+'">'
+        + (per ? "🕰️ "+per : "🕰️ sin fecha")
+        + (f.anioEstreno ? " · 📅 "+esc(f.anioEstreno) : "")+"</div>"
+      + badge + chip
+    + "</div>"
+    + '<div class="pie-tarjeta"><span class="flecha">▼</span><button class="btn-borrar" title="Eliminar">✕</button></div>'
+    + "</div>"
+    + '<div class="tarjeta-cuerpo"><div class="cuerpo-inner"><div class="info">'
+      + "<strong>Título:</strong> "+esc(f.nombre||"—")+"<br>"
+      + "<strong>año de estreno:</strong> "+esc(f.anioEstreno||"—")+" · <strong>duración:</strong> "+esc(f.duracion||"—")+"<br>"
+      + "<strong>Director:</strong> "+esc(f.director||"—")+"<br>"
+      + "<strong>Periodo retratado:</strong> "+(per||"—")+(sig&&per?" · "+sig:"")+"<br>"
+      + (f.sinopsis ? "<strong>sinopsis:</strong> "+esc(f.sinopsis)+"<br>" : "")
+      + rigorHTML(f.rigor) + nota + link
+    + "</div></div></div></div>";
+}
+let filtroActivo="todos";
+function ordenarCronologia(pares){
+  return [...pares].sort((a,b)=>{
+    const ra=parsePeriodo(a.f.periodo), rb=parsePeriodo(b.f.periodo);
+    const ia=ra?ra.ini:null, ib=rb?rb.ini:null;
+    if(ia===null&&ib===null) return String(a.f.nombre||"").localeCompare(String(b.f.nombre||""),"es");
+    if(ia===null) return 1;
+    if(ib===null) return -1;
+    if(ia!==ib) return ia-ib;
+    return String(a.f.nombre||"").localeCompare(String(b.f.nombre||""),"es");
+  });
+}
+function renderizar(){
+  pista.innerHTML="";
+  const pares=[];
+  epocas.forEach(ep=>ep.filas.forEach(f=>pares.push({f:f,epoca:ep.subtitulo})));
+  const orden=ordenarCronologia(pares);
+  const cinta=document.createElement("div"); cinta.className="cinta";
+  let sigloAnt=null;
+  orden.forEach(({f,epoca})=>{
+    const r=parsePeriodo(f.periodo);
+    const s=r?sigloDe(r.ini):null;
+    if(s!==null&&s!==sigloAnt){
+      cinta.insertAdjacentHTML("beforeend",
+        '<div class="marcador-siglo" data-anio="'+r.ini+'" title="'+etiquetaSiglo(r.ini)+'"><span>'
+        +(s<=0?"Siglo "+romano(s)+" a.C.":"Siglo "+romano(s))+"</span></div>");
+      sigloAnt=s;
+    }
+    if(s===null) sigloAnt=null;
+    cinta.insertAdjacentHTML("beforeend",tarjetaHTML(f,epoca));
+  });
+  if(!orden.length) cinta.innerHTML='<div class="vacio">Sin obras. Pulsa 🔍 para buscar en IMDb, ➕ Manual o ☁️ Bajar de GitHub.</div>';
+  const cola=document.createElement("div"); cola.style.cssText="width:80px;flex-shrink:0";
+  cinta.appendChild(cola);
+  pista.appendChild(cinta);
+  aplicarFiltro();
+}
+function aplicarFiltro(){
+  pista.querySelectorAll(".tarjeta").forEach(t=>t.classList.toggle("oculta", filtroActivo!=="todos" && !t.classList.contains(filtroActivo)));
+  pista.scrollLeft=0;
+  actualizarUI();
+}
+$("filtros").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-filtro]"); if(!b) return;
+  [...$("filtros").querySelectorAll("button")].forEach(x=>x.classList.remove("activo"));
+  b.classList.add("activo");
+  filtroActivo=b.dataset.filtro;
+  aplicarFiltro();
+});
+
+/* ============================================================
+   SCROLL: rueda + arrastre + teclado
+   ============================================================ */
+let huboDrag=false;
+pista.addEventListener("wheel",e=>{
+  const h=Math.abs(e.deltaX)>Math.abs(e.deltaY);
+  const f=e.deltaMode===1?18:(e.deltaMode===2?pista.clientWidth*0.6:1);
+  const d=(h?e.deltaX:e.deltaY)*f;
+  if(!d) return;
+  const c=e.target.closest?e.target.closest(".tarjeta-cuerpo"):null;
+  if(c && c.scrollHeight>c.clientHeight+2){
+    const abajo=c.scrollTop<c.scrollHeight-c.clientHeight-1, arriba=c.scrollTop>1;
+    if((d>0&&abajo)||(d<0&&arriba)) return;
+  }
+  e.preventDefault();
+  pista.scrollLeft+=d;
+  huboDrag=false;
+},{passive:false});
+
+(function arrastre(){
+  let activo=false,x0=0,s0=0;
+  pista.addEventListener("mousedown",e=>{
+    if(e.target.closest("button,a,input,textarea")) return;
+    activo=true; huboDrag=false; x0=e.clientX; s0=pista.scrollLeft;
+    pista.classList.add("arrastrando");
+  });
+  window.addEventListener("mousemove",e=>{
+    if(!activo) return;
+    const d=e.clientX-x0;
+    if(Math.abs(d)>5) huboDrag=true;
+    pista.scrollLeft=s0-d;
+  });
+  window.addEventListener("mouseup",()=>{
+    if(!activo) return;
+    activo=false; pista.classList.remove("arrastrando");
+    setTimeout(()=>{huboDrag=false;},0);
+  });
+})();
+
+function primeraTarjetaVisible(){
+  const izq=pista.getBoundingClientRect().left+2;
+  const ts=[...pista.querySelectorAll(".tarjeta:not(.oculta)")];
+  return ts.find(t=>t.getBoundingClientRect().right>izq)||ts[0]||null;
+}
+function actualizarUI(){
+  const max=pista.scrollWidth-pista.clientWidth;
+  $("progreso").style.width=(max>0?(pista.scrollLeft/max)*100:0)+"%";
+  const t=primeraTarjetaVisible();
+  if(t){
+    const a=t.dataset.anio, b=t.dataset.aniofin, ep=t.dataset.epoca||"";
+    $("indicador").innerHTML="🕰️ <span>"+(a===""?"Sin fecha":etiquetaPeriodo(+a,b===""?null:+b))+"</span>"
+                            +(ep?' <span class="epoca-ind">· '+esc(ep)+"</span>":"");
+  } else $("indicador").textContent="—";
+}
+pista.addEventListener("scroll",actualizarUI);
+window.addEventListener("resize",actualizarUI);
+
+/* ============================================================
+   CLICKS en la cinta
+   ============================================================ */
+pista.addEventListener("click",e=>{
+  if(huboDrag) return;
+  const btn=e.target.closest(".btn-borrar");
+  if(btn){
+    e.stopPropagation();
+    const tar=btn.closest(".tarjeta");
+    const epoca=tar.dataset.epoca||"";
+    const nombre=tar.querySelector(".nombre").textContent;
+    if(!confirm('¿Eliminar "'+nombre+'" de '+(epoca||"—")+"?")) return;
+    const ep=epocaDe(epoca);
+    if(ep) ep.filas=ep.filas.filter(f=>f.nombre!==nombre);
+    cambio(); renderizar();
+    return;
+  }
+  const mar=e.target.closest(".marcador-siglo");
+  if(mar){
+    const anio=parseInt(mar.dataset.anio,10);
+    const obj=[...pista.querySelectorAll(".tarjeta:not(.oculta)")].find(t=>(parseInt(t.dataset.anio,10)||0)>=anio)||mar;
+    scrollA(obj);
+    return;
+  }
+  const cab=e.target.closest(".tarjeta-cabecera");
+  if(cab){
+    const t=cab.parentElement;
+    t.classList.toggle("abierta");
+    if(t.classList.contains("abierta")) scrollA(t);
+  }
+});
+function scrollA(el){
+  if(!el) return;
+  const r=el.getBoundingClientRect(), rp=pista.getBoundingClientRect();
+  pista.scrollBy({left:r.left-rp.left-16, behavior:"smooth"});
+}
+$("btnDer").addEventListener("click",()=>{ pista.scrollBy({left:pista.clientWidth*0.8,behavior:"smooth"}); });
+$("btnIzq").addEventListener("click",()=>{ pista.scrollBy({left:-pista.clientWidth*0.8,behavior:"smooth"}); });
+$("progresoContenedor").addEventListener("click",e=>{
+  const r=e.currentTarget.getBoundingClientRect();
+  const pct=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+  pista.scrollTo({left:pct*(pista.scrollWidth-pista.clientWidth),behavior:"smooth"});
+});
+document.addEventListener("keydown",e=>{
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+  if(e.key==="Escape"){ ["modalFondo","loteFondo","csvFondo"].forEach(id=>$(id).classList.remove("visible")); $("sugerencias").classList.remove("visible"); return; }
+  if(e.ctrlKey&&(e.key==="m"||e.key==="M")){ e.preventDefault(); abrirModal({}); return; }
+  if(e.key==="ArrowRight") pista.scrollBy({left:240,behavior:"smooth"});
+  if(e.key==="ArrowLeft")  pista.scrollBy({left:-240,behavior:"smooth"});
+});
+
+/* ============================================================
+   IMPORTAR / EXPORTAR local (auxiliar)
+   ============================================================ */
+function descargarTexto(contenido,nombre,mime){
+  const a=document.createElement("a"), url=URL.createObjectURL(new Blob([contenido],{type:mime}));
+  a.href=url; a.download=nombre; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1500);
+}
+$("btnImportar").addEventListener("click",()=>$("inputArchivo").click());
+$("inputArchivo").addEventListener("change",async e=>{
+  for(const file of e.target.files){
+    const filas=csvAFilas(await leerTexto(file),"");
+    if(filas.length) fusionarTodo(filas);
+  }
+  e.target.value=""; cambio(); renderizar(); autocompletarOMDb();
+});
+
+/* ============================================================
+   EXPORTAR LECTURA (HTML autónomo, sin botones)
+   ============================================================ */
+$("btnLectura").addEventListener("click",()=>{
+  const doc=document.documentElement.cloneNode(true);
+  const body=doc.querySelector("body");
+  doc.querySelectorAll("script").forEach(s=>s.remove());
+  doc.querySelectorAll(".btn-tool,.buscador,.btn-borrar,.nav-btn,.modal-fondo,#inputArchivo").forEach(n=>n.remove());
+  if(!LECTURA_CON_FILTROS) doc.querySelectorAll(".filtros").forEach(n=>n.remove());
+  body.setAttribute("data-modo","lectura");
+  doc.querySelector("title").textContent="Línea de Tiempo de la Humanidad — solo lectura";
+  const total=epocas.reduce((a,e)=>a+e.filas.length,0);
+  const chip=document.createElement("span");
+  chip.className="chip"; chip.textContent="SOLO LECTURA · "+total+" obras · "+new Date().toLocaleDateString("es-ES");
+  const hd=doc.querySelector(".header-derecha"); if(hd) hd.appendChild(chip);
+
+  const datos=[];
+  epocas.forEach(ep=>ep.filas.forEach(f=>{ const o={}; CAMPOS.forEach(c=>o[c.h]=String(campoDe(f,c.k,ep.subtitulo))); datos.push(o); }));
+  const sj=document.createElement("script"); sj.type="application/json"; sj.id="datos";
+  sj.textContent=JSON.stringify(datos).replace(/</g,"\\u003c");
+  const sr=document.createElement("script"); sr.textContent=CODIGO_LECTURA;
+  body.appendChild(sj); body.appendChild(sr);
+
+  descargarTexto("<!DOCTYPE html>\n"+doc.outerHTML,"lectura.html","text/html;charset=utf-8");
+});
+
+const CODIGO_LECTURA = `
+(function(){
+  var pista=document.getElementById('pista'); if(!pista) return;
+  var huboDrag=false;
+  function scrollA(el){ var r=el.getBoundingClientRect(), rp=pista.getBoundingClientRect();
+    pista.scrollBy({left:r.left-rp.left-16,behavior:'smooth'}); }
+  function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function conSigno(n){ return n<0 ? '-'+Math.abs(n) : '+'+n; }
+  function info(){
+    var max=pista.scrollWidth-pista.clientWidth;
+    var pr=document.getElementById('progreso'); if(pr) pr.style.width=(max>0?(pista.scrollLeft/max)*100:0)+'%';
+    var ind=document.getElementById('indicador'); if(!ind) return;
+    var izq=pista.getBoundingClientRect().left+2, ts=pista.querySelectorAll('.tarjeta');
+    for(var i=0;i<ts.length;i++){ if(ts[i].getBoundingClientRect().right>izq){
+      var t=ts[i], a=t.getAttribute('data-anio'), b=t.getAttribute('data-aniofin');
+      ind.innerHTML='🕰️ <span>'+(a===''?'Sin fecha':(a===b?conSigno(+a):conSigno(+a)+' – '+conSigno(+b)))+'</span>'
+        +(t.getAttribute('data-epoca')?' <span class="epoca-ind">· '+esc(t.getAttribute('data-epoca'))+'</span>':'');
+      return; } }
+    ind.textContent='—';
+  }
+  pista.addEventListener('wheel',function(e){
+    var h=Math.abs(e.deltaX)>Math.abs(e.deltaY);
+    var f=e.deltaMode===1?18:(e.deltaMode===2?pista.clientWidth*0.6:1);
+    var d=(h?e.deltaX:e.deltaY)*f; if(!d) return;
+    var c=e.target.closest?e.target.closest('.tarjeta-cuerpo'):null;
+    if(c && c.scrollHeight>c.clientHeight+2){
+      var abajo=c.scrollTop<c.scrollHeight-c.clientHeight-1, arriba=c.scrollTop>1;
+      if((d>0&&abajo)||(d<0&&arriba)) return;
+    }
+    e.preventDefault(); pista.scrollLeft+=d; huboDrag=false;
+  },{passive:false});
+  var activo=false,x0=0,s0=0;
+  pista.addEventListener('mousedown',function(e){ if(e.target.closest&&e.target.closest('a')) return;
+    activo=true; huboDrag=false; x0=e.clientX; s0=pista.scrollLeft; pista.classList.add('arrastrando'); });
+  window.addEventListener('mousemove',function(e){ if(!activo) return; var d=e.clientX-x0;
+    if(Math.abs(d)>5) huboDrag=true; pista.scrollLeft=s0-d; });
+  window.addEventListener('mouseup',function(){ if(!activo) return; activo=false;
+    pista.classList.remove('arrastrando'); setTimeout(function(){huboDrag=false;},0); });
+  pista.addEventListener('click',function(e){
+    if(huboDrag) return;
+    var cab=e.target.closest?e.target.closest('.tarjeta-cabecera'):null;
+    if(cab){ var t=cab.parentElement; t.classList.toggle('abierta'); if(t.classList.contains('abierta')) scrollA(t); return; }
+    var m=e.target.closest?e.target.closest('.marcador-siglo'):null;
+    if(m){ var anio=parseInt(m.getAttribute('data-anio'),10);
+      var lista=pista.querySelectorAll('.tarjeta:not(.oculta)');
+      for(var i=0;i<lista.length;i++){ var a=parseInt(lista[i].getAttribute('data-anio'),10);
+        if(!isNaN(a)&&a>=anio){ scrollA(lista[i]); return; } }
+      scrollA(m); }
+  });
+  var filtros=document.getElementById('filtros');
+  if(filtros) filtros.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button[data-filtro]'):null; if(!b) return;
+    var btns=filtros.querySelectorAll('button');
+    for(var i=0;i<btns.length;i++) btns[i].classList.remove('activo');
+    b.classList.add('activo');
+    var f=b.getAttribute('data-filtro'), ts=pista.querySelectorAll('.tarjeta');
+    for(var j=0;j<ts.length;j++){ var ok=(f==='todos'||ts[j].classList.contains(f));
+      if(ok) ts[j].classList.remove('oculta'); else ts[j].classList.add('oculta'); }
+    pista.scrollLeft=0; info();
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight') pista.scrollBy({left:240,behavior:'smooth'});
+    if(e.key==='ArrowLeft')  pista.scrollBy({left:-240,behavior:'smooth'});
+  });
+  pista.addEventListener('scroll',info); window.addEventListener('resize',info);
+  info();
+})();
+`;
+
+/* ============================================================
+   ARRANQUE
+   ============================================================ */
+function cambio(){ guardarLocal(); marcarCambioNube(); }
+(async function iniciar(){
+  poblarSelectEpocas($("mEpoca"));
+  poblarSelectEpocas($("loteEpoca"));
+  cargarLocal();
+  renderizar();
+  if(GH_ok()){
+    setEstado(tokenGH()?"🔑 token OK":"☁️ sin token (sólo lectura)", tokenGH()?1:0);
+    try{ const n=await leerNube(); if(n){ renderizar(); } }catch(e){ setEstado("⚠️ "+e.message,2); }
+    autocompletarOMDb();
+  }
+  window.addEventListener("beforeunload",()=>{ if(sucioNube && tokenGH()) navigator.sendBeacon && escribirNube(); });
+})();
+</script>
+</body>
+</html>

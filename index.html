@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- FIX-SEG: evita el 404 de favicon en cada carga -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
+<meta name="theme-color" content="#0b0e1a">
+<meta name="color-scheme" content="dark">
 <title>Línea de Tiempo de la Humanidad</title>
 <style>
 :root{
@@ -91,10 +95,12 @@ main.pista{flex:1;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hi
 .tarjeta.abierta .tarjeta-titulos .nombre{text-shadow:none}
 .tarjeta-titulos .anio{color:var(--ambar);font-size:.76rem;text-shadow:0 2px 8px rgba(0,0,0,1);font-variant-numeric:tabular-nums}
 .tarjeta.abierta .tarjeta-titulos .anio{text-shadow:none}
-.poster-mini{background:linear-gradient(135deg,#2a2f4a,#1a1f35);background-size:cover;background-position:center top;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.25);font-size:1.4rem}
+/* FIX-PERF: el póster pasa a <img loading="lazy"> (antes era background-image y se descargaban todos a la vez) */
+.poster-mini{position:relative;overflow:hidden;background:linear-gradient(135deg,#2a2f4a,#1a1f35);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.25);font-size:1.4rem}
+.poster-mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.tarjeta:hover .poster-mini img{filter:brightness(1.12)}
 .tarjeta:not(.abierta) .poster-mini{position:absolute;inset:0;width:auto;height:auto;z-index:1}
-.tarjeta.abierta .poster-mini{position:static;width:90px;height:135px;border-radius:8px}
-.tarjeta:hover .poster-mini{filter:brightness(1.12)}
+.tarjeta.abierta .poster-mini{position:relative;width:90px;height:135px;border-radius:8px}
 .badge-imdb{display:inline-block;margin-top:5px;font-size:.66rem;font-weight:700;background:#f5c518;color:#000;padding:2px 8px;border-radius:6px}
 
 .valoracion{margin-top:6px;border-left:3px solid var(--ambar);padding:4px 8px;background:rgba(255,209,102,.08);border-radius:0 6px 6px 0}
@@ -164,7 +170,7 @@ body[data-modo="lectura"] .nav-btn{display:none}
 <div class="modal-fondo" id="modalFondo">
   <div class="modal">
     <h3 id="modalTitulo">➕ Agregar obra</h3>
-    <div class="aviso-campos">Periodo: acepta <b>1880s</b>, <b>1846-1869</b>, <b>s. XIX</b>, <b>480 a.C.</b> → se guarda como <b>-1880 – -1870</b> / <b>+1954</b>.</div>
+    <div class="aviso-campos">Periodo: acepta <b>1880s</b>, <b>1846-1869</b>, <b>s. XIX</b>, <b>480 a.C.</b> → se guarda como <b>-1880 – -1870</b> / <b>+1954</b>. El texto original queda íntegro en la columna <b>PERIODO_ORIGINAL</b>.</div>
     <div class="modal-fila">
       <div><label>ÉPOCA</label><select id="mEpoca"></select></div>
       <div><label>TIPO</label><select id="mTipo"><option value="fic">Película</option><option value="doc">Documental</option></select></div>
@@ -181,7 +187,7 @@ body[data-modo="lectura"] .nav-btn{display:none}
     <label>Link</label><input type="text" id="mLink" placeholder="https://…">
     <label>sinopsis</label><textarea id="mSinopsis"></textarea>
     <label>NOTA</label><textarea id="mNota"></textarea>
-    <input type="hidden" id="mImdbID"><input type="hidden" id="mPoster">
+    <input type="hidden" id="mImdbID"><input type="hidden" id="mPoster"><input type="hidden" id="mPeriodoOriginal">
     <div class="modal-botones">
       <button class="btn-cancelar" id="btnCancelar">Cancelar</button>
       <button class="btn-guardar" id="btnGuardar">💾 Guardar</button>
@@ -193,7 +199,7 @@ body[data-modo="lectura"] .nav-btn{display:none}
 <div class="modal-fondo" id="loteFondo">
   <div class="modal ancho">
     <h3>📚 Carga masiva</h3>
-    <div class="aviso-campos">Pega filas enteras del CSV (con o sin cabecera). Se aceptan <b>;</b>, <b>,</b> o <b>|</b> como separador.</div>
+    <div class="aviso-campos">Pega filas enteras del CSV (con o sin cabecera). Se aceptan <b>;</b>, <b>,</b> o <b>|</b> como separador. Una fila con <b>14 campos</b> se respeta columna a columna; si trae menos, se aplica heurística.</div>
     <div class="modal-fila">
       <div><label>ÉPOCA destino</label><select id="loteEpoca"></select></div>
       <div><label>TIPO por defecto</label><select id="loteTipo"><option value="fic">Película</option><option value="doc">Documental</option></select></div>
@@ -212,7 +218,7 @@ body[data-modo="lectura"] .nav-btn{display:none}
 <div class="modal-fondo" id="csvFondo">
   <div class="modal ancho">
     <h3 id="csvTitulo">📄 CSV</h3>
-    <div class="aviso-campos">Cabecera canónica: 13 columnas, delimitador <b>;</b>, BOM UTF-8.</div>
+    <div class="aviso-campos">Cabecera canónica: <b>14 columnas</b>, delimitador <b>;</b>, BOM UTF-8.</div>
     <div id="reporte"></div>
     <div class="modal-botones"><button class="btn-cancelar" id="csvCerrar">Cerrar</button></div>
   </div>
@@ -229,6 +235,11 @@ body[data-modo="lectura"] .nav-btn{display:none}
 
 <script>
 /* ============================================================
+   LÍNEA DE TIEMPO DE LA HUMANIDAD · v0.6
+   ============================================================ */
+const VERSION = "0.6";
+
+/* ============================================================
    CONFIGURACIÓN — edita sólo este bloque
    ============================================================ */
 const GH = {
@@ -241,24 +252,28 @@ const GH = {
 const OMDB_KEY   = "3f6a2893";
 const LECTURA_CON_FILTROS = true;
 const PERIODO_CANONICO = true;   // escribe "-73 – -71" / "+1954" en el CSV
+const PROTEGER_CSV      = true;  // FIX-SEG: mitiga CSV injection (=, +, @) prefijando '
+const OMDB_TTL_MS       = 30*24*3600*1000; // FIX-PERF: caché local de OMDb (30 días)
 
 /* ============================================================
-   ESQUEMA CANÓNICO — 13 columnas, delimitador ";"
+   ESQUEMA CANÓNICO — 14 columnas, delimitador ";"
+   (las 13 primeras conservan su posición exacta; la 14ª se añade al final)
    ============================================================ */
 const CAMPOS = [
-  {k:"epoca",      h:"ÉPOCA"},
-  {k:"nombre",     h:"nombre"},
-  {k:"imdb",       h:"PUNTUACIÓN EN IMDb"},
-  {k:"anioEstreno",h:"año de estreno"},
-  {k:"duracion",   h:"duración"},
-  {k:"director",   h:"Director"},
-  {k:"periodo",    h:"Periodo retratado"},
-  {k:"rigor",      h:"Rigor Histórico"},
-  {k:"link",       h:"Link"},
-  {k:"sinopsis",   h:"sinopsis"},
-  {k:"imdbID",     h:"imdbID"},
-  {k:"tipo",       h:"TIPO"},
-  {k:"nota",       h:"NOTA"}
+  {k:"epoca",          h:"ÉPOCA"},
+  {k:"nombre",         h:"nombre"},
+  {k:"imdb",           h:"PUNTUACIÓN EN IMDb"},
+  {k:"anioEstreno",    h:"año de estreno"},
+  {k:"duracion",       h:"duración"},
+  {k:"director",       h:"Director"},
+  {k:"periodo",        h:"Periodo retratado"},
+  {k:"rigor",          h:"Rigor Histórico"},
+  {k:"link",           h:"Link"},
+  {k:"sinopsis",       h:"sinopsis"},
+  {k:"imdbID",         h:"imdbID"},
+  {k:"tipo",           h:"TIPO"},
+  {k:"nota",           h:"NOTA"},
+  {k:"periodoOriginal", h:"PERIODO_ORIGINAL"}   // FIX-14
 ];
 const CABECERA = CAMPOS.map(c=>c.h);
 const DELIM = ";";
@@ -277,8 +292,12 @@ const ALIAS = {
   sinopsis:["SINOPSIS","PLOT","ARGUMENTO","DESCRIPCION"],
   imdbID:["IMDBID","IMDB ID","ID IMDb"],
   tipo:["TIPO","TYPE","FORMATO"],
-  nota:["NOTA","VALORACION","OPINION","NOTA DEL CRITICO","COMENTARIO"]
+  nota:["NOTA","VALORACION","OPINION","NOTA DEL CRITICO","COMENTARIO"],
+  periodoOriginal:["PERIODO ORIGINAL","PERIODO_RAW","PERIODO TEXTO ORIGINAL","PERIODO SIN PARSEAR","PERIODO ENTRADA"]
 };
+/* FIX-2: los encabezados CANÓNICOS también entran en el mapa, así la importación
+   se hace siempre por NOMBRE de columna y ya no depende del orden posicional. */
+CAMPOS.forEach(c=>{ const a = ALIAS[c.k] || (ALIAS[c.k]=[]); if(!a.includes(c.h)) a.push(c.h); });
 const MAPA_ALIAS = (()=>{const m={};for(const k in ALIAS)ALIAS[k].forEach(a=>m[normKey(a)]=k);return m;})();
 
 /* ============================================================
@@ -288,7 +307,30 @@ const $ = id => document.getElementById(id);
 function norm(s){ return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toUpperCase(); }
 function normKey(s){ return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]/gu,"").toUpperCase(); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function csvEsc(v){ v=String(v==null?"":v); return /[",\n\r]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+const vacio = v => String(v==null?"":v).trim()==="";   // FIX-5
+
+/* FIX-SEG: sólo se aceptan esquemas http(s) en enlaces e imágenes */
+function safeURL(u){ u=String(u==null?"":u).trim(); return /^https?:\/\//i.test(u) ? u : ""; }
+
+/* FIX-SEG: CSV injection. Los valores que Excel interpretaría como fórmula
+   (=, +, @, o - seguido de no dígito) se prefijan con un apóstrofo al escribir
+   y se deshace al leer, de modo que el ida/y vuelta es transparente. */
+const PELIGRO_CSV = /^([=+@]|\-(?!\d))/;
+function protegerCelda(v){
+  const s = String(v==null?"":v);
+  return (PROTEGER_CSV && PELIGRO_CSV.test(s.trim())) ? "'"+s : s;
+}
+function desprotegerCelda(v){
+  const s = String(v==null?"":v);
+  return s.charAt(0)==="'" ? s.slice(1) : s;
+}
+
+/* FIX-1: csvEsc ahora TAMBIÉN cita el delimitador activo (;) y los alternativos */
+function csvEsc(v){
+  v = String(v==null?"":v);
+  const prot = protegerCelda(v);                 // FIX-SEG
+  return /["\n\r;|,]/.test(prot) ? '"'+prot.replace(/"/g,'""')+'"' : prot;
+}
 function detectarDelimitador(texto){
   const l = texto.replace(/^\uFEFF/,"").split(/\r?\n/).find(x=>x.trim()!=="") || "";
   const res={";":0,",":0,"\t":0,"|":0}; let com=false;
@@ -344,7 +386,7 @@ function romano(n){
   const m=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
   let s="", r=Math.max(1,n); m.forEach(([v,simb])=>{ while(r>=v){ s+=simb; r-=v; } }); return s;
 }
-function parsePeriodo(txt){
+function _parsePeriodoReal(txt){
   if(txt==null) return null;
   let t = String(txt).trim();
   if(!t) return null;
@@ -366,6 +408,16 @@ function parsePeriodo(txt){
   if(ini>fin){ const x=ini; ini=fin; fin=x; }
   return { ini, fin };
 }
+/* FIX-PERF: memoización. Antes se llamaba 3 veces por tarjeta en cada render. */
+const _ppCache = new Map();
+function parsePeriodo(txt){
+  const k = String(txt==null?"":txt);
+  if(_ppCache.has(k)) return _ppCache.get(k);
+  const v = _parsePeriodoReal(k);
+  if(_ppCache.size > 2000) _ppCache.clear();
+  _ppCache.set(k, v);
+  return v;
+}
 function conSigno(n){ return n<0 ? "-"+Math.abs(n) : "+"+n; }
 function etiquetaPeriodo(ini, fin){
   if(ini===null||ini===undefined) return "";
@@ -373,12 +425,13 @@ function etiquetaPeriodo(ini, fin){
 }
 function sigloDe(anio){
   if(anio===null||anio===undefined||isNaN(anio)) return null;
+  if(anio===0) return 1;                       // FIX-BORDE: el "año 0" no existe
   return anio<=0 ? Math.floor((-anio-1)/100)+1 : Math.floor((anio-1)/100)+1;
 }
 function etiquetaSiglo(anio){
   const s = sigloDe(anio);
   if(s===null) return "Sin fecha";
-  return "Siglo "+romano(s)+(anio<=0?" a.C.":" d.C.");
+  return "Siglo "+romano(s)+(anio<0?" a.C.":" d.C.");
 }
 
 /* ============================================================
@@ -400,20 +453,31 @@ function registrarEpoca(n){
    ============================================================ */
 function filaNueva(){
   return { epoca:"", nombre:"", imdb:"", anioEstreno:"", duracion:"", director:"",
-           periodo:"", rigor:0, link:"", sinopsis:"", imdbID:"", tipo:"fic", nota:"",
-           poster:"", periodoRaw:"", __epoca:"" };
+           periodo:"", periodoOriginal:"", rigor:0, link:"", sinopsis:"", imdbID:"", tipo:"fic",
+           nota:"", poster:"", periodoRaw:"", __epoca:"" };
 }
 function normalizarFila(f){
   const base = filaNueva();
   Object.keys(f||{}).forEach(k=>{ base[k]=f[k]; });
   base.rigor = Math.max(0, Math.min(10, parseInt(base.rigor,10)||0));
   base.tipo  = /doc/i.test(normKey(base.tipo)) ? "doc" : "fic";
-  ["nombre","imdb","anioEstreno","duracion","director","periodo","link","sinopsis","imdbID","nota","poster","epoca"]
-    .forEach(k=> base[k]=String(base[k]==null?"":base[k]).trim());
+  ["nombre","imdb","anioEstreno","duracion","director","periodo","periodoOriginal",
+   "link","sinopsis","imdbID","nota","poster","epoca"].forEach(k=> base[k]=String(base[k]==null?"":base[k]).trim());
+
+  /* FIX-14: el texto escrito por el usuario se conserva SIEMPRE, parse o no. */
+  const original = base.periodoOriginal || base.periodo;
+  base.periodoOriginal = original;
+  base.periodoRaw      = original;
+
   const r = parsePeriodo(base.periodo);
-  if(r) base.periodoRaw = base.periodo, base.periodo = etiquetaPeriodo(r.ini, r.fin);
-  else base.periodoRaw = "";
+  if(r) base.periodo = etiquetaPeriodo(r.ini, r.fin);
   return base;
+}
+/* FIX-5: fusión NO destructiva — lo vacío nunca pisa lo que ya había. */
+function fusionaFila(prev, nuevo){
+  const out = Object.assign(filaNueva(), prev||{});
+  Object.keys(nuevo||{}).forEach(k=>{ if(!vacio(nuevo[k])) out[k]=nuevo[k]; });
+  return out;
 }
 function claveDUP(f){ return f.imdbID || (normKey(f.nombre)+"|"+(f.anioEstreno||"")); }
 function fusionar(destino, origen){
@@ -422,7 +486,7 @@ function fusionar(destino, origen){
     if(!f.nombre) return;
     const i = destino.findIndex(x=>(x.imdbID&&f.imdbID&&x.imdbID===f.imdbID)
                                 || (normKey(x.nombre)===normKey(f.nombre) && (x.anioEstreno||"")===(f.anioEstreno||"")));
-    if(i>=0) destino[i] = Object.assign(filaNueva(), destino[i], f);
+    if(i>=0) destino[i] = fusionaFila(destino[i], f);   // FIX-5
     else destino.push(f);
   });
 }
@@ -434,7 +498,7 @@ function campoDe(f,k,epoca){
   return f[k]==null ? "" : f[k];
 }
 function masterCSV(){
-  const lineas=[CABECERA.join(DELIM)];
+  const lineas=[CABECERA.map(csvEsc).join(DELIM)];
   epocas.forEach(ep=>ep.filas.forEach(f=>lineas.push(CAMPOS.map(c=>csvEsc(campoDe(f,c.k,ep.subtitulo))).join(DELIM))));
   return lineas.join("\r\n");
 }
@@ -449,7 +513,7 @@ function csvAFilas(texto, epocaDefecto){
   datos.forEach(fila=>{
     if(!fila.some(c=>String(c||"").trim()!=="")) return;
     const o=filaNueva();
-    fila.forEach((v,i)=>{ const k=claves[i]; if(k) o[k]=v; });
+    fila.forEach((v,i)=>{ const k=claves[i]; if(k) o[k]=desprotegerCelda(v); });   // FIX-SEG
     if(!o.epoca) o.epoca = epocaDefecto || "";
     salida.push(normalizarFila(o));
   });
@@ -470,7 +534,7 @@ const TOKEN_KEY = "gh_token";
 const GH_API = "https://api.github.com";
 const urlRaw   = () => `https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.rama}/${GH.ruta}`;
 const urlPages = () => `https://${GH.owner}.github.io/${GH.repo}/${GH.ruta}`;
-const GH_ok = () => GH.owner && GH.repo && !/PON-TU-USUARIO/i.test(GH.owner);
+const GH_ok = () => GH.owner && GH.repo && !/imagoeuterpe/i.test(GH.owner);
 const tokenGH = () => localStorage.getItem(TOKEN_KEY) || "";
 function hdrs(json){
   const h = { "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28" };
@@ -490,9 +554,15 @@ async function leerNube(){
   setEstado("☁️ bajando…",0);
   let r;
   try{ r = await fetch(urlRaw()+"?t="+Date.now(), {cache:"no-store"}); }
-  catch(e){ r = await fetch(urlPages()+"?t="+Date.now(), {cache:"no-store"}); }
-  if(r.status===404){ setEstado("☁️ vacío (sin "+GH.ruta+")",1); return 0; }
-  if(!r.ok) throw new Error("HTTP "+r.status);
+  catch(e){ r = null; }
+  /* FIX-6: el fallback a Pages también se prueba con respuesta HTTP mala,
+     no sólo con fallo de red (repo privado, rama equivocada, 403, 404…) */
+  if(!r || !r.ok){
+    try{ const r2 = await fetch(urlPages()+"?t="+Date.now(), {cache:"no-store"});
+         if(r2.ok || r2.status!==404) r = r2; }catch(e){}
+  }
+  if(r && r.status===404){ setEstado("☁️ vacío (sin "+GH.ruta+")",1); return 0; }
+  if(!r || !r.ok) throw new Error("HTTP "+(r?r.status:"sin conexión"));
   const filas = csvAFilas(decodificar(await r.arrayBuffer()), "");
   fusionarTodo(filas);
   await obtenerSha();
@@ -518,7 +588,7 @@ async function escribirNube(){
   const csv = "\uFEFF"+masterCSV();
   const n = epocas.reduce((a,e)=>a+e.filas.length,0);
   const body = { branch:GH.rama, content:b64utf8(csv),
-    message:"Actualiza "+GH.ruta+" · "+n+" obras · "+new Date().toISOString().slice(0,16).replace("T"," ") };
+    message:"v"+VERSION+" · Actualiza "+GH.ruta+" · "+n+" obras · "+new Date().toISOString().slice(0,16).replace("T"," ") };
   if(shaBase) body.sha = shaBase;
 
   const put = b => fetch(`${GH_API}/repos/${GH.owner}/${GH.repo}/contents/${GH.ruta}`,
@@ -530,9 +600,9 @@ async function escribirNube(){
     const j = await r.json();
     shaBase = j.content ? j.content.sha : shaBase;
     sucioNube=false;
-    setEstado("☁️ subido · "+new Date().toLocaleTimeString(),1);
-  } else if(r.status===401||r.status===403){ setEstado("🔑 token inválido/sin permiso",2); }
-  else { setEstado("⚠️ GitHub "+r.status,2); }
+    setEstado("☁️ v"+VERSION+" subido · "+new Date().toLocaleTimeString(),1);
+  } else if(r.status===401||r.status===403){ setEstado("🔑 token inválido/sin permiso (o rate-limit)",2); }
+  else { setEstado("⚠️ GitHub "+r.status+" "+(r.statusText||""),2); }
 }
 function marcarCambioNube(){
   sucioNube=true;
@@ -540,7 +610,8 @@ function marcarCambioNube(){
   if(GH.autoMs) timerNube=setTimeout(escribirNube, GH.autoMs);
 }
 function guardarLocal(){
-  try{ const d={}; epocas.forEach(e=>d[e.subtitulo]=e.filas); localStorage.setItem("filasCSV", JSON.stringify(d)); }catch(e){}
+  try{ const d={}; epocas.forEach(e=>d[e.subtitulo]=e.filas); localStorage.setItem("filasCSV", JSON.stringify(d)); }
+  catch(e){ setEstado("⚠️ localStorage lleno, no se guarda en local",2); }   // FIX-BORDE
 }
 function cargarLocal(){
   try{ const d=JSON.parse(localStorage.getItem("filasCSV")||"{}");
@@ -551,9 +622,36 @@ function cargarLocal(){
    OMDb
    ============================================================ */
 const OMDB = "https://www.omdbapi.com/?apikey="+OMDB_KEY;
+/* FIX-PERF: caché en localStorage. Evita re-consultar lo mismo en cada arranque
+   y reduce muchísimo el consumo de la cuota diaria de la clave. */
+const OMDB_CACHE_KEY = "omdb_cache";
+let omdbCache = (()=>{ try{ return JSON.parse(localStorage.getItem(OMDB_CACHE_KEY)||"{}"); }catch(e){ return {}; } })();
+let omdbCacheDirty=false;
+function volcarCacheOMDb(){
+  if(!omdbCacheDirty) return;
+  try{
+    const claves = Object.keys(omdbCache);
+    if(claves.length>600){                                     // poda simple de las más viejas
+      claves.sort((a,b)=>(omdbCache[a].t||0)-(omdbCache[b].t||0));
+      claves.slice(0, claves.length-400).forEach(k=>delete omdbCache[k]);
+    }
+    localStorage.setItem(OMDB_CACHE_KEY, JSON.stringify(omdbCache));
+    omdbCacheDirty=false;
+  }catch(e){}
+}
+window.addEventListener("beforeunload", volcarCacheOMDb);
 async function omdbJSON(params){
-  try{ const r=await fetch(OMDB+"&"+params,{cache:"no-store"}); const j=await r.json(); return (j&&j.Response==="True")?j:null; }
-  catch(e){ return null; }
+  const ck = params;
+  const hit = omdbCache[ck];
+  if(hit && (Date.now()-hit.t) < OMDB_TTL_MS) return hit.d;
+  try{
+    const r=await fetch(OMDB+"&"+params,{cache:"no-store"});
+    const j=await r.json();
+    const dato = (j&&j.Response==="True") ? j : null;
+    omdbCache[ck] = { t:Date.now(), d:dato };
+    omdbCacheDirty=true;
+    return dato;
+  }catch(e){ return null; }
 }
 function aplicarOMDbAFila(f,j){
   if(!j) return false;
@@ -576,7 +674,7 @@ async function autocompletarOMDb(){
       await new Promise(r=>setTimeout(r,120));
     }
   }
-  if(hechos){ guardarLocal(); renderizar(); marcarCambioNube(); }
+  if(hechos){ volcarCacheOMDb(); guardarLocal(); renderizar(); marcarCambioNube(); }
 }
 
 /* ============================================================
@@ -595,10 +693,12 @@ async function buscarOMDb(q){
   const j=await omdbJSON("s="+encodeURIComponent(q));
   const lista=(j&&j.Search)?j.Search.slice(0,8):[];
   if(!lista.length){ caja.innerHTML='<div class="mensaje">Sin resultados</div>'; return; }
-  caja.innerHTML=lista.map(r=>
-    '<div class="sugerencia" data-id="'+esc(r.imdbID)+'">'
-    +((r.Poster&&r.Poster!=="N/A")?'<img src="'+esc(r.Poster)+'" alt="">':'<div class="sin-poster">🎬</div>')
-    +'<div><div class="tit">'+esc(r.Title)+'</div><div class="det">'+esc(r.Year||"")+' · '+esc(r.imdbID)+'</div></div></div>').join("");
+  caja.innerHTML=lista.map(r=>{
+    const poster = safeURL(r.Poster);                            // FIX-SEG
+    return '<div class="sugerencia" data-id="'+esc(r.imdbID)+'">'
+    +(poster?'<img src="'+esc(poster)+'" alt="" loading="lazy">':'<div class="sin-poster">🎬</div>')
+    +'<div><div class="tit">'+esc(r.Title)+'</div><div class="det">'+esc(r.Year||"")+' · '+esc(r.imdbID)+'</div></div></div>';
+  }).join("");
 }
 $("sugerencias").addEventListener("click",e=>{
   const s=e.target.closest(".sugerencia"); if(!s) return;
@@ -625,7 +725,11 @@ function abrirModal(pref){
   pref=pref||{};
   $("mNombre").value=pref.nombre||""; $("mImdb").value=pref.imdb||"";
   $("mAño").value=pref.anioEstreno||""; $("mDuracion").value=pref.duracion||"";
-  $("mDirector").value=pref.director||""; $("mPeriodo").value=pref.periodo||"";
+  $("mDirector").value=pref.director||"";
+  /* FIX-14: se reabre con el texto ORIGINAL, no con el canónico, para que
+     "s. XIX" no se convierta silenciosamente en "+1801 – +1900" al guardar. */
+  $("mPeriodo").value = pref.periodoOriginal || pref.periodo || "";
+  $("mPeriodoOriginal").value = pref.periodoOriginal || "";
   $("mLink").value=pref.link||""; $("mSinopsis").value=pref.sinopsis||"";
   $("mNota").value=pref.nota||""; $("mImdbID").value=pref.imdbID||"";
   $("mPoster").value=pref.poster||""; $("mTipo").value=pref.tipo||"fic";
@@ -662,19 +766,33 @@ $("btnGuardar").addEventListener("click",()=>{
 /* ============================================================
    MODAL: carga masiva
    ============================================================ */
+const esRating = s => /^\d{1,2}([.,]\d{1,2})?$/.test(String(s).trim());
+
+/* FIX-3: si la línea trae exactamente CAMPOS.length campos se respeta el orden
+   columna a columna (sin tocar nada). Sólo si trae menos se aplica heurística,
+   y ahora sin eliminar las celdas vacías. */
 function parseLineaLote(linea){
-  let partes;
   const d = detectarDelimitador(linea);
-  if(d==="|") partes = linea.split("|").map(s=>s.trim());
-  else partes = parseCSV(linea,d)[0].map(s=>String(s==null?"":s).trim());
-  partes = partes.filter(p=>p!=="");
-  const f=filaNueva(); const sueltos=[];
+  const partesRaw = (d==="|") ? linea.split("|") : (parseCSV(linea,d)[0]||[]);
+
+  if(partesRaw.length === CAMPOS.length){
+    const o = filaNueva();
+    CAMPOS.forEach((c,i)=>{ o[c.k] = desprotegerCelda(partesRaw[i]); });
+    return normalizarFila(o);
+  }
+
+  const partes = partesRaw.map(s=>String(s==null?"":s));
+  const f = filaNueva(); const sueltos = [];
   partes.forEach(p=>{
-    if(/^tt\d+$/i.test(p)&&!f.imdbID) f.imdbID=p;
-    else if(/^\d{4}$/.test(p)&&!f.anioEstreno) f.anioEstreno=p;
-    else if(/^\d{1,2}$/.test(p)&&!f.rigor) f.rigor=parseInt(p,10);
-    else if(parsePeriodo(p)&&!f.periodo) f.periodo=p;
-    else sueltos.push(p);
+    const t = String(p||"").trim();
+    if(!t) return;
+    if(/^tt\d+$/i.test(t))                 { if(!f.imdbID) f.imdbID=t.toLowerCase(); return; }
+    if(/^(1[5-9]\d{2}|20\d{2})$/.test(t)){ if(!f.anioEstreno) f.anioEstreno=t; return; }
+    if(esRating(t)) return;                                  // FIX-3: antes se comía la nota
+    if(/^\d{1,2}$/.test(t))                 { if(!f.rigor) f.rigor=parseInt(t,10); return; }
+    if(/^\d{4}$/.test(t) && !f.periodo)     { f.periodo=t; return; }
+    if(parsePeriodo(t) && !f.periodo)        { f.periodo=t; return; }
+    sueltos.push(t);
   });
   if(!f.nombre&&sueltos.length) f.nombre=sueltos.shift();
   if(!f.anioEstreno&&sueltos.length&&/^\d{4}/.test(sueltos[0])) f.anioEstreno=sueltos.shift();
@@ -689,7 +807,7 @@ $("loteNormalizar").addEventListener("click",()=>{
   const ep=$("loteEpoca").value, tipo=$("loteTipo").value;
   $("loteTexto").value = $("loteTexto").value.split(/\r?\n/).filter(l=>l.trim()).map(l=>{
     const f=parseLineaLote(l); f.epoca=ep; f.tipo=tipo;
-    return CAMPOS.map(c=>campoDe(f,c.k,ep)).join(DELIM);
+    return CAMPOS.map(c=>csvEsc(campoDe(f,c.k,ep))).join(DELIM);
   }).join("\n");
 });
 $("loteGo").addEventListener("click",()=>{
@@ -713,9 +831,10 @@ function verificarDatos(){
     if(vistos.has(k)) p.push("· duplicado: "+f.nombre);
     vistos.set(k,1);
     if(f.imdbID && !/^tt\d+$/i.test(f.imdbID)) p.push("· imdbID inválido: "+f.imdbID);
-    if(!parsePeriodo(f.periodo)) p.push("· periodo no reconocible: '"+f.periodoRaw+"' ("+f.nombre+")");
+    if(!parsePeriodo(f.periodo)) p.push("· periodo no reconocible: '"+f.periodoOriginal+"' ("+f.nombre+")");
     if(f.rigor<0||f.rigor>10) p.push("· rigor fuera de 1–10: "+f.nombre);
     if(f.anioEstreno && !/^\d{4}/.test(f.anioEstreno)) p.push("· año de estreno raro: '"+f.anioEstreno+"'");
+    if(f.link && !safeURL(f.link)) p.push("· link no es http(s): '"+f.link+"' ("+f.nombre+")");   // FIX-SEG
   }));
   return p;
 }
@@ -772,19 +891,23 @@ function tarjetaHTML(f,epoca){
   const ini = r ? r.ini : "";
   const fin = r ? r.fin : "";
   const per = r ? etiquetaPeriodo(r.ini,r.fin) : "";
-  const estiloP = f.poster ? "background-image:url('"+esc(f.poster)+"')" : "";
-  const fb = f.poster ? "" : (f.tipo==="doc"?"🎥":"🎬");
+  const posterSeguro = safeURL(f.poster);                             // FIX-SEG
+  const posterImg = posterSeguro
+      ? '<img loading="lazy" decoding="async" src="'+esc(posterSeguro)+'" alt="" onerror="this.style.display=\'none\'">'
+      : "";
+  const fb = (f.poster && !posterSeguro) ? "⚠️" : (f.poster ? "" : (f.tipo==="doc"?"🎥":"🎬"));
   const badge = f.imdb && f.imdb!=="N/D" ? '<span class="badge-imdb">★ IMDb '+esc(f.imdb)+"</span>" : "";
   const chip = epoca ? '<span class="chip">'+esc(epoca)+"</span>" : "";
-  const link = f.link ? '<a class="link-video" href="'+esc(f.link)+'" target="_blank" rel="noopener">▶ Ver video</a>' : "";
+  const urlVideo = safeURL(f.link);                                     // FIX-SEG
+  const link = urlVideo ? '<a class="link-video" href="'+esc(urlVideo)+'" target="_blank" rel="noopener noreferrer">▶ Ver video</a>' : "";
   const nota = f.nota ? '<div class="valoracion"><span class="v-fuente">NOTA</span><div class="v-texto">'+esc(f.nota)+"</div></div>" : "";
   const sig = r ? etiquetaSiglo(r.ini) : "";
 
   return '<div class="tarjeta '+f.tipo+'" data-anio="'+ini+'" data-aniofin="'+fin+'" data-epoca="'+esc(epoca)+'">'
-    + '<div class="poster-mini" style="'+estiloP+'">'+fb+"</div>"
+    + '<div class="poster-mini">'+posterImg+fb+"</div>"
     + '<div class="tarjeta-cabecera"><div class="tarjeta-titulos">'
       + '<div class="nombre">'+esc(f.nombre||"—")+"</div>"
-      + '<div class="anio" title="'+esc(sig)+(f.periodoRaw?' · original: '+esc(f.periodoRaw):"")+'">'
+      + '<div class="anio" title="'+esc(sig)+(f.periodoOriginal?' · original: '+esc(f.periodoOriginal):"")+'">'
         + (per ? "🕰️ "+per : "🕰️ sin fecha")
         + (f.anioEstreno ? " · 📅 "+esc(f.anioEstreno) : "")+"</div>"
       + badge + chip
@@ -795,7 +918,8 @@ function tarjetaHTML(f,epoca){
       + "<strong>Título:</strong> "+esc(f.nombre||"—")+"<br>"
       + "<strong>año de estreno:</strong> "+esc(f.anioEstreno||"—")+" · <strong>duración:</strong> "+esc(f.duracion||"—")+"<br>"
       + "<strong>Director:</strong> "+esc(f.director||"—")+"<br>"
-      + "<strong>Periodo retratado:</strong> "+(per||"—")+(sig&&per?" · "+sig:"")+"<br>"
+      + "<strong>Periodo retratado:</strong> "+(per||"—")+(sig&&per?" · "+sig:"")
+        +(f.periodoOriginal && per && f.periodoOriginal!==per ? ' <span class="rigor-texto">(original: '+esc(f.periodoOriginal)+")</span>" : "")+"<br>"
       + (f.sinopsis ? "<strong>sinopsis:</strong> "+esc(f.sinopsis)+"<br>" : "")
       + rigorHTML(f.rigor) + nota + link
     + "</div></div></div></div>";
@@ -813,6 +937,11 @@ function ordenarCronologia(pares){
   });
 }
 function renderizar(){
+  /* FIX-PERF: se conserva la posición relativa del usuario entre re-renderizados */
+  const ancla = (()=>{ const izq=pista.getBoundingClientRect().left+2;
+    return [...pista.querySelectorAll(".tarjeta:not(.oculta)")].find(t=>t.getBoundingClientRect().right>izq)||null; })();
+  const claveAncla = ancla ? (ancla.dataset.anio+"|"+ancla.dataset.epoca) : null;
+
   pista.innerHTML="";
   const pares=[];
   epocas.forEach(ep=>ep.filas.forEach(f=>pares.push({f:f,epoca:ep.subtitulo})));
@@ -836,6 +965,11 @@ function renderizar(){
   cinta.appendChild(cola);
   pista.appendChild(cinta);
   aplicarFiltro();
+
+  if(claveAncla){
+    const t=[...pista.querySelectorAll(".tarjeta")].find(x=>(x.dataset.anio+"|"+x.dataset.epoca)===claveAncla);
+    if(t) scrollA(t);
+  }
 }
 function aplicarFiltro(){
   pista.querySelectorAll(".tarjeta").forEach(t=>t.classList.toggle("oculta", filtroActivo!=="todos" && !t.classList.contains(filtroActivo)));
@@ -904,7 +1038,14 @@ function actualizarUI(){
                             +(ep?' <span class="epoca-ind">· '+esc(ep)+"</span>":"");
   } else $("indicador").textContent="—";
 }
-pista.addEventListener("scroll",actualizarUI);
+/* FIX-PERF: throttle con requestAnimationFrame. Antes se hacían N consultas de
+   layout por cada evento de scroll (decenas por segundo). */
+let _pendUI=false;
+pista.addEventListener("scroll",()=>{
+  if(_pendUI) return;
+  _pendUI=true;
+  requestAnimationFrame(()=>{ _pendUI=false; actualizarUI(); });
+},{passive:true});
 window.addEventListener("resize",actualizarUI);
 
 /* ============================================================
@@ -988,7 +1129,7 @@ $("btnLectura").addEventListener("click",()=>{
   doc.querySelector("title").textContent="Línea de Tiempo de la Humanidad — solo lectura";
   const total=epocas.reduce((a,e)=>a+e.filas.length,0);
   const chip=document.createElement("span");
-  chip.className="chip"; chip.textContent="SOLO LECTURA · "+total+" obras · "+new Date().toLocaleDateString("es-ES");
+  chip.className="chip"; chip.textContent="SOLO LECTURA · v"+VERSION+" · "+total+" obras · "+new Date().toLocaleDateString("es-ES");
   const hd=doc.querySelector(".header-derecha"); if(hd) hd.appendChild(chip);
 
   const datos=[];
@@ -998,7 +1139,7 @@ $("btnLectura").addEventListener("click",()=>{
   const sr=document.createElement("script"); sr.textContent=CODIGO_LECTURA;
   body.appendChild(sj); body.appendChild(sr);
 
-  descargarTexto("<!DOCTYPE html>\n"+doc.outerHTML,"lectura.html","text/html;charset=utf-8");
+  descargarTexto("<!DOCTYPE html>\n"+doc.outerHTML,"lectura-v"+VERSION+".html","text/html;charset=utf-8");
 });
 
 const CODIGO_LECTURA = `
@@ -1021,6 +1162,9 @@ const CODIGO_LECTURA = `
       return; } }
     ind.textContent='—';
   }
+  var pend=false;
+  pista.addEventListener('scroll',function(){ if(pend) return; pend=true;
+    requestAnimationFrame(function(){ pend=false; info(); }); },{passive:true});
   pista.addEventListener('wheel',function(e){
     var h=Math.abs(e.deltaX)>Math.abs(e.deltaY);
     var f=e.deltaMode===1?18:(e.deltaMode===2?pista.clientWidth*0.6:1);
@@ -1065,7 +1209,7 @@ const CODIGO_LECTURA = `
     if(e.key==='ArrowRight') pista.scrollBy({left:240,behavior:'smooth'});
     if(e.key==='ArrowLeft')  pista.scrollBy({left:-240,behavior:'smooth'});
   });
-  pista.addEventListener('scroll',info); window.addEventListener('resize',info);
+  window.addEventListener('resize',info);
   info();
 })();
 `;
@@ -1074,18 +1218,27 @@ const CODIGO_LECTURA = `
    ARRANQUE
    ============================================================ */
 function cambio(){ guardarLocal(); marcarCambioNube(); }
+
+/* FIX-4: sendBeacon NO sirve para un PUT con cabecera Authorization; se usa
+   visibilitychange + pagehide, cuando el documento todavía está vivo. */
+function volcarAlCerrar(){ if(sucioNube && tokenGH()) escribirNube(); }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") volcarAlCerrar(); });
+window.addEventListener("pagehide", volcarAlCerrar);
+
 (async function iniciar(){
   poblarSelectEpocas($("mEpoca"));
   poblarSelectEpocas($("loteEpoca"));
   cargarLocal();
   renderizar();
+  if(!GH_ok()) setEstado("v"+VERSION+" · ⚠️ configura GH.owner y GH.repo", 2);
+  else setEstado(tokenGH()?"v"+VERSION+" · 🔑 token OK":"v"+VERSION+" · ☁️ sin token (sólo lectura)", tokenGH()?1:0);
   if(GH_ok()){
-    setEstado(tokenGH()?"🔑 token OK":"☁️ sin token (sólo lectura)", tokenGH()?1:0);
     try{ const n=await leerNube(); if(n){ renderizar(); } }catch(e){ setEstado("⚠️ "+e.message,2); }
     autocompletarOMDb();
   }
-  window.addEventListener("beforeunload",()=>{ if(sucioNube && tokenGH()) navigator.sendBeacon && escribirNube(); });
+  volcarCacheOMDb();
 })();
 </script>
 </body>
 </html>
+

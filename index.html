@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -243,7 +243,7 @@ const VERSION = "0.6";
    CONFIGURACIÓN — edita sólo este bloque
    ============================================================ */
 const GH = {
-  owner : "PON-TU-USUARIO",
+  owner : "imagoeuterpe",
   repo  : "linea-de-tiempo",
   rama  : "main",
   ruta  : "listafinal.csv",
@@ -369,7 +369,7 @@ function decodificar(buf){
   }
   return txt.replace(/^\uFEFF/,"");
 }
-const leerTexto = file => decodificar(file.arrayBuffer());
+async function leerTexto(file){ return decodificar(await file.arrayBuffer()); }
 
 /* ============================================================
    FECHAS — formato astronómico: negativo = a.C., positivo = d.C.

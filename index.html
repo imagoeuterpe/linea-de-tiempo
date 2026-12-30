@@ -534,7 +534,7 @@ const TOKEN_KEY = "gh_token";
 const GH_API = "https://api.github.com";
 const urlRaw   = () => `https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.rama}/${GH.ruta}`;
 const urlPages = () => `https://${GH.owner}.github.io/${GH.repo}/${GH.ruta}`;
-const GH_ok = () => GH.owner && GH.repo && !/imagoeuterpe/i.test(GH.owner);
+const GH_ok = () => !!GH.owner && !!GH.repo;
 const tokenGH = () => localStorage.getItem(TOKEN_KEY) || "";
 function hdrs(json){
   const h = { "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28" };

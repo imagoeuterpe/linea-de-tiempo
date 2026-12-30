@@ -136,6 +136,13 @@ main.pista{flex:1;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hi
 .indicador{font-size:.85rem;color:var(--ambar);font-weight:700;min-width:290px;text-align:right;font-variant-numeric:tabular-nums;line-height:1.25}
 .indicador .epoca-ind{color:var(--gris);font-weight:600}
 body[data-modo="lectura"] .nav-btn{display:none}
+/* ===== Pósteres sin velo oscuro ===== */
+.tarjeta:not(.abierta) .tarjeta-titulos{background:none;padding:0;margin:0;border-bottom:none}
+.tarjeta:not(.abierta) .pie-tarjeta{background:none}
+.poster-mini img{opacity:1;filter:none}
+.tarjeta:not(.abierta) .tarjeta-cabecera{
+  background:linear-gradient(180deg,rgba(0,0,0,.35) 20%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%);
+}
 </style>
 </head>
 <body>
@@ -274,6 +281,8 @@ const CAMPOS = [
   {k:"tipo",           h:"TIPO"},
   {k:"nota",           h:"NOTA"},
   {k:"periodoOriginal", h:"PERIODO_ORIGINAL"}   // FIX-14
+  {k:"poster", h:"PÓSTER" },
+
 ];
 const CABECERA = CAMPOS.map(c=>c.h);
 const DELIM = ";";
@@ -666,16 +675,47 @@ function aplicarOMDbAFila(f,j){
   return true;
 }
 async function autocompletarOMDb(){
-  let hechos=0;
+  let hechos = 0;
   for(const ep of epocas) for(const f of ep.filas){
-    if(f.imdbID && !f.__completo){
-      const j = await omdbJSON("i="+encodeURIComponent(f.imdbID)+"&plot=short");
-      if(aplicarOMDbAFila(f,j)){ f.__completo=true; hechos++; }
+
+    // 1) Si no hay imdbID, intentar resolverlo por título
+    if(!f.imdbID && f.nombre && !__sinID.has(claveUnica(f))){
+      const id = await resolverIDPorTitulo(f);
+      if(id){ f.imdbID = id; hechos++; }
+      else   { __sinID.add(claveUnica(f)); }   // no reintentar en bucle
+      await new Promise(r=>setTimeout(r,150));
+    }
+
+    // 2) Detalle por imdbID (póster, año, director, sinopsis)
+    if(f.imdbID && (!f.__completo || !safeURL(f.poster))){
+      const j = await omdbJSON("i=" + encodeURIComponent(f.imdbID) + "&plot=short");
+      if(aplicarOMDbAFila(f, j)){ f.__completo = true; hechos++; }
       await new Promise(r=>setTimeout(r,120));
     }
   }
   if(hechos){ volcarCacheOMDb(); guardarLocal(); renderizar(); marcarCambioNube(); }
 }
+
+/* Resuelve el imdbID buscando por título. Devuelve el id o null. */
+const __sinID = new Set();
+function claveUnica(f){ return normKey(f.nombre) + "|" + (f.anioEstreno || ""); }
+
+async function resolverIDPorTitulo(f){
+  const q = String(f.nombre || "").trim();
+  if(!q) return null;
+  const j = await omdbJSON("s=" + encodeURIComponent(q));
+  if(!j || !j.Search || !j.Search.length) return null;
+
+  // Preferir la coincidencia cuyo Year contenga el año que tengamos
+  const ano = String(f.anioEstreno || "").match(/\d{4}/);
+  let mejor = j.Search[0];
+  if(ano){
+    const exacta = j.Search.find(r => String(r.Year || "").includes(ano[0]));
+    if(exacta) mejor = exacta;
+  }
+  return mejor.imdbID || null;
+}
+
 
 /* ============================================================
    BUSCADOR

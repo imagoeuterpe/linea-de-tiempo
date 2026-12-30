@@ -1,24 +1,36 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- FIX-SEG: evita el 404 de favicon en cada carga -->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
 <meta name="theme-color" content="#0b0e1a">
 <meta name="color-scheme" content="dark">
 <title>Línea de Tiempo de la Humanidad</title>
+
+<!-- NUEVO-v0.8 · TIPOGRAFÍA: si pones una webfont de Google en CONFIG.TIPOGRAFIA.webfont
+     (p. ej. "Cormorant+Garamond:wght@500;700"), el <link> se inyecta solo al arrancar.
+     Déjalo vacío para usar la pila del sistema. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
 <style>
 :root{
   --bg:#0b0e1a; --panel:#141a2e; --panel2:#1a1f35; --linea:rgba(255,255,255,.12);
   --verde:#06d6a0; --ambar:#ffd166; --azul:#118ab2; --rojo:#ef476f; --gris:#8a93ab;
+
+  /* NUEVO-v0.8 · tipografías (se sobreescriben desde CONFIG.TIPOGRAFIA) */
+  --f-ui: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-display: Georgia,"Palatino Linotype","Book Antiqua","Times New Roman",serif;
+  --f-mono: ui-monospace,"Cascadia Code",Consolas,"Liberation Mono",monospace;
+
+  --era-h:92px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%}
-body{font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:#fff;overflow:hidden;display:flex;flex-direction:column}
+body{font-family:var(--f-ui);background:var(--bg);color:#fff;overflow:hidden;display:flex;flex-direction:column}
 
 header{padding:10px 18px;background:rgba(10,12,25,.95);border-bottom:1px solid var(--linea);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;z-index:10}
-header h1{font-size:1.15rem;background:linear-gradient(90deg,var(--ambar),var(--verde),var(--azul));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+header h1{font-family:var(--f-display);font-size:1.3rem;letter-spacing:.5px;background:linear-gradient(90deg,var(--ambar),var(--verde),var(--azul));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .header-derecha{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .filtros{display:flex;gap:6px;flex-wrap:wrap}
 .filtros button,.btn-tool{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;padding:7px 13px;border-radius:20px;cursor:pointer;font-size:.8rem;transition:all .25s;font-family:inherit}
@@ -43,16 +55,23 @@ header h1{font-size:1.15rem;background:linear-gradient(90deg,var(--ambar),var(--
 .sugerencia .det{font-size:.75rem;color:var(--gris)}
 .sugerencias .mensaje{padding:12px;font-size:.8rem;color:var(--gris);text-align:center}
 
+/* NUEVO-v0.8 · PANEL DE BÚSQUEDA (sólo visible en lectura.html) */
+.panel-busqueda{display:none;gap:8px;align-items:center;flex-wrap:wrap;width:100%;padding-top:6px}
+body[data-modo="lectura"] .panel-busqueda{display:flex}
+.panel-busqueda input{flex:1;min-width:220px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff;padding:8px 14px;border-radius:20px;font-size:.85rem;outline:none;font-family:inherit}
+.panel-busqueda select{background:var(--panel);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:7px 12px;font-size:.8rem;font-family:inherit}
+.panel-busqueda .info-busqueda{font-size:.72rem;color:var(--gris)}
+
 /* MODALES */
 .modal-fondo{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
 .modal-fondo.visible{display:flex}
 .modal{background:var(--panel);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:22px;width:470px;max-width:96vw;max-height:90vh;overflow-y:auto}
 .modal.ancho{width:820px}
-.modal h3{margin-bottom:6px;color:var(--ambar)}
+.modal h3{margin-bottom:6px;color:var(--ambar);font-family:var(--f-display)}
 .modal label{display:block;font-size:.74rem;color:var(--gris);margin:8px 0 3px}
 .modal input[type=text],.modal input[type=password],.modal select,.modal textarea{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px 12px;border-radius:8px;font-size:.86rem;outline:none;font-family:inherit}
 .modal textarea{resize:vertical;min-height:60px;line-height:1.5}
-.modal textarea.lote{min-height:240px;font-family:ui-monospace,Consolas,monospace;font-size:.76rem}
+.modal textarea.lote{min-height:240px;font-family:var(--f-mono);font-size:.76rem}
 .modal select option{background:var(--panel)}
 .modal-fila{display:flex;gap:10px}
 .modal-fila>div{flex:1;min-width:0}
@@ -66,7 +85,10 @@ header h1{font-size:1.15rem;background:linear-gradient(90deg,var(--ambar),var(--
 .btn-sec{background:rgba(17,138,178,.25);color:#fff;border:1px solid rgba(17,138,178,.6)!important}
 .aviso-campos{font-size:.72rem;color:var(--gris);margin-top:4px;line-height:1.5}
 .aviso-campos b{color:var(--ambar)}
-#reporte{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:.72rem;color:#c8d0e4;background:rgba(0,0,0,.35);border-radius:8px;padding:10px;max-height:55vh;overflow:auto}
+#reporte{white-space:pre-wrap;font-family:var(--f-mono);font-size:.72rem;color:#c8d0e4;background:rgba(0,0,0,.35);border-radius:8px;padding:10px;max-height:55vh;overflow:auto}
+#creditosTexto{white-space:pre-wrap;font-family:var(--f-ui);font-size:.86rem;color:#c8d0e4;line-height:1.6;max-height:60vh;overflow:auto}
+#mNuevaEpoca{margin-top:6px;display:none}
+#mTema{width:100%}
 
 /* PISTA */
 main.pista{flex:1;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;min-height:0;overscroll-behavior-x:contain}
@@ -79,8 +101,24 @@ main.pista{flex:1;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hi
 .vacio{padding:40px;color:var(--gris);font-size:.9rem;align-self:center}
 .chip{display:inline-block;margin:5px 0 0 5px;font-size:.6rem;padding:2px 8px;border-radius:6px;background:rgba(17,138,178,.25);border:1px solid rgba(17,138,178,.5)}
 
+/* NUEVO-v0.8 · BARRA DE ERAS (navegable, con imagen ilustrativa) */
+.eras{display:flex;gap:8px;padding:8px 18px;overflow-x:auto;overflow-y:hidden;background:rgba(10,12,25,.9);border-bottom:1px solid var(--linea);scrollbar-width:none}
+.eras::-webkit-scrollbar{display:none}
+.era-btn{position:relative;overflow:hidden;flex-shrink:0;min-width:130px;max-width:210px;border:1px solid var(--era-color,#888);border-radius:10px;padding:8px 12px;cursor:pointer;color:#fff;background:rgba(0,0,0,.55);font-family:inherit;text-align:left;transition:transform .2s,box-shadow .2s}
+.era-btn:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.era-btn.activa{box-shadow:0 0 0 2px var(--era-color) inset,0 6px 18px rgba(0,0,0,.4)}
+.era-btn .era-bg{position:absolute;inset:0;background-image:var(--era-img,none);background-size:cover;background-position:center;opacity:.22;transition:opacity .3s}
+.era-btn:hover .era-bg,.era-btn.activa .era-bg{opacity:.45}
+.era-btn .era-txt{position:relative;display:block;font-family:var(--f-display);font-size:.92rem;font-weight:700;text-shadow:0 2px 8px #000}
+.era-btn .era-meta{position:relative;display:block;font-size:.66rem;color:var(--gris);margin-top:2px}
+.era-btn .era-n{position:relative;display:inline-block;margin-top:4px;font-size:.62rem;padding:1px 7px;border-radius:6px;background:rgba(0,0,0,.6);border:1px solid var(--era-color,#888)}
+
+/* NUEVO-v0.8 · motion blur */
+.svg-filtros{position:absolute;width:0;height:0;overflow:hidden}
+.cinta.con-blur{will-change:filter}
+
 /* TARJETAS */
-.tarjeta{width:230px;flex-shrink:0;position:relative;display:flex;flex-direction:column;background:rgba(255,255,255,.06);border:1px solid var(--linea);border-top:none;transition:width .35s ease;overflow:hidden}
+.tarjeta{width:230px;flex-shrink:0;position:relative;display:flex;flex-direction:column;background:rgba(255,255,255,.06);border:1px solid var(--linea);border-top:3px solid var(--era-color,transparent);transition:width .35s ease;overflow:hidden}
 .tarjeta.fic{border-left:4px solid var(--rojo)}
 .tarjeta.doc{border-left:4px solid var(--azul)}
 .tarjeta.oculta{display:none}
@@ -88,20 +126,20 @@ main.pista{flex:1;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hi
 .tarjeta-cabecera{position:relative;z-index:2;display:flex;flex-direction:column;padding:12px;cursor:pointer;user-select:none;flex:1}
 .tarjeta-cabecera:hover{background:rgba(255,255,255,.08)}
 .tarjeta:not(.abierta) .tarjeta-cabecera{background:linear-gradient(180deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.45) 32%,rgba(0,0,0,0) 60%,rgba(0,0,0,.85) 100%)}
-.tarjeta:not(.abierta) .tarjeta-titulos{background:rgba(0,0,0,.72);padding:8px 10px;margin:-12px -12px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.tarjeta:not(.abierta) .tarjeta-titulos{background:none;padding:0;margin:0;border-bottom:none}
 .tarjeta.abierta .tarjeta-titulos{background:none;padding:0;margin:0;border-bottom:none}
 .tarjeta-titulos{position:relative;z-index:3;flex:1;min-width:0}
-.tarjeta-titulos .nombre{color:#fff;font-weight:700;font-size:.98rem;line-height:1.25;text-shadow:0 2px 10px rgba(0,0,0,1)}
+.tarjeta-titulos .nombre{font-family:var(--f-display);color:#fff;font-weight:700;font-size:1.02rem;line-height:1.25;text-shadow:0 2px 10px rgba(0,0,0,1)}
 .tarjeta.abierta .tarjeta-titulos .nombre{text-shadow:none}
-.tarjeta-titulos .anio{color:var(--ambar);font-size:.76rem;text-shadow:0 2px 8px rgba(0,0,0,1);font-variant-numeric:tabular-nums}
+.tarjeta-titulos .anio{font-family:var(--f-mono);color:var(--ambar);font-size:.76rem;text-shadow:0 2px 8px rgba(0,0,0,1);font-variant-numeric:tabular-nums}
 .tarjeta.abierta .tarjeta-titulos .anio{text-shadow:none}
-/* FIX-PERF: el póster pasa a <img loading="lazy"> (antes era background-image y se descargaban todos a la vez) */
 .poster-mini{position:relative;overflow:hidden;background:linear-gradient(135deg,#2a2f4a,#1a1f35);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.25);font-size:1.4rem}
-.poster-mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.poster-mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block;opacity:1;filter:none}
 .tarjeta:hover .poster-mini img{filter:brightness(1.12)}
 .tarjeta:not(.abierta) .poster-mini{position:absolute;inset:0;width:auto;height:auto;z-index:1}
 .tarjeta.abierta .poster-mini{position:relative;width:90px;height:135px;border-radius:8px}
 .badge-imdb{display:inline-block;margin-top:5px;font-size:.66rem;font-weight:700;background:#f5c518;color:#000;padding:2px 8px;border-radius:6px}
+.badge-tema{display:inline-block;margin:5px 0 0 5px;font-size:.6rem;padding:2px 8px;border-radius:6px;background:rgba(6,214,160,.18);border:1px solid rgba(6,214,160,.45);color:var(--verde)}
 
 .valoracion{margin-top:6px;border-left:3px solid var(--ambar);padding:4px 8px;background:rgba(255,209,102,.08);border-radius:0 6px 6px 0}
 .valoracion .v-fuente{font-size:.6rem;letter-spacing:.6px;text-transform:uppercase;color:var(--ambar);font-weight:800;display:block}
@@ -109,12 +147,14 @@ main.pista{flex:1;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hi
 .tarjeta:not(.abierta) .valoracion .v-texto{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-height:2.9em}
 .tarjeta.abierta .valoracion .v-texto{display:block;max-height:none}
 
-.pie-tarjeta{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px}
-.tarjeta:not(.abierta) .pie-tarjeta{background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.6))}
+.pie-tarjeta{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;background:none}
+.acciones{display:flex;gap:2px}
 .flecha{color:var(--gris);font-size:.75rem;transition:transform .3s}
 .tarjeta.abierta .flecha{transform:rotate(180deg)}
 .btn-borrar{background:none;border:none;color:#555;cursor:pointer;font-size:.95rem;padding:2px 6px}
 .btn-borrar:hover{color:var(--rojo)}
+.btn-editar{background:none;border:none;color:#555;cursor:pointer;font-size:.9rem;padding:2px 6px;transition:color .2s}
+.btn-editar:hover{color:var(--ambar)}
 .tarjeta-cuerpo{display:none;background:rgba(0,0,0,.3);border-top:1px solid rgba(255,255,255,.08);max-height:420px;overflow-y:auto}
 .tarjeta.abierta .tarjeta-cuerpo{display:block}
 .cuerpo-inner{padding:14px}
@@ -126,6 +166,7 @@ main.pista{flex:1;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hi
 .rigor-dots .llena{color:var(--ambar)}
 .rigor-dots .vacia{color:rgba(255,255,255,.15)}
 .rigor-texto{font-size:.72rem;color:var(--gris)}
+.tarjeta:not(.abierta) .tarjeta-cabecera{background:linear-gradient(180deg,rgba(0,0,0,.35) 20%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%)}
 
 /* NAVEGACIÓN */
 .barra-navegacion{padding:12px 26px 16px;background:rgba(10,12,25,.95);border-top:1px solid var(--linea);display:flex;align-items:center;gap:14px}
@@ -133,19 +174,22 @@ main.pista{flex:1;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hi
 .nav-btn:hover{background:var(--verde);color:var(--bg)}
 .progreso-contenedor{flex:1;height:6px;background:rgba(255,255,255,.1);border-radius:3px;cursor:pointer}
 .progreso{height:100%;width:0%;background:linear-gradient(90deg,var(--ambar),var(--verde));border-radius:3px}
-.indicador{font-size:.85rem;color:var(--ambar);font-weight:700;min-width:290px;text-align:right;font-variant-numeric:tabular-nums;line-height:1.25}
+.indicador{font-family:var(--f-mono);font-size:.85rem;color:var(--ambar);font-weight:700;min-width:290px;text-align:right;font-variant-numeric:tabular-nums;line-height:1.25}
 .indicador .epoca-ind{color:var(--gris);font-weight:600}
 body[data-modo="lectura"] .nav-btn{display:none}
-/* ===== Pósteres sin velo oscuro ===== */
-.tarjeta:not(.abierta) .tarjeta-titulos{background:none;padding:0;margin:0;border-bottom:none}
-.tarjeta:not(.abierta) .pie-tarjeta{background:none}
-.poster-mini img{opacity:1;filter:none}
-.tarjeta:not(.abierta) .tarjeta-cabecera{
-  background:linear-gradient(180deg,rgba(0,0,0,.35) 20%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%);
+@media (prefers-reduced-motion:reduce){
+  .tarjeta,.era-btn{transition:none}
 }
 </style>
 </head>
 <body>
+
+<!-- NUEVO-v0.8 · filtro SVG para el motion blur direccional -->
+<svg class="svg-filtros" aria-hidden="true" focusable="false">
+  <filter id="fBlurX" x="-5%" y="0%" width="110%" height="100%" color-interpolation-filters="sRGB">
+    <feGaussianBlur id="fBlurXg" stdDeviation="0 0"/>
+  </filter>
+</svg>
 
 <header>
   <h1>🌍 Línea de Tiempo de la Humanidad</h1>
@@ -166,20 +210,33 @@ body[data-modo="lectura"] .nav-btn{display:none}
     <button class="btn-tool" id="btnSincronizar" title="Bajar la lista de GitHub">☁️ Bajar</button>
     <button class="btn-tool" id="btnSubir" title="Subir la lista a GitHub">⬆️ Subir</button>
     <button class="btn-tool" id="btnToken" title="Guardar token de GitHub">🔑 Token</button>
+    <button class="btn-tool" id="btnCreditos" title="Ver créditos">📜 Créditos</button>
     <button class="btn-tool" id="btnLectura" title="HTML autónomo de solo lectura">🧾 Exportar lectura</button>
     <button class="btn-tool" id="btnImportar" title="Cargar CSV desde archivo(s)">⬆️ Importar</button>
     <input type="file" id="inputArchivo" accept=".csv,.txt" multiple>
     <span id="estado">☁️ sin configurar</span>
   </div>
+
+  <!-- NUEVO-v0.8 · buscador de lectura (se rellena sólo en lectura.html) -->
+  <div class="panel-busqueda" id="panelBusqueda" hidden>
+    <input type="text" id="bBusqueda" placeholder="🔎 Buscar: texto libre, 1942, 1800-1900, director:X, era:X, tema:X, tipo:doc…" autocomplete="off">
+    <select id="bEra"><option value="">Todas las eras</option></select>
+    <select id="bTipo"><option value="todos">Todos los tipos</option><option value="fic">Película</option><option value="doc">Documental</option></select>
+    <span class="info-busqueda" id="bInfo">—</span>
+    <button class="btn-tool" id="bLimpiar">Limpiar</button>
+  </div>
 </header>
 
-<!-- MODAL: obra -->
+<!-- NUEVO-v0.8 · barra de eras -->
+<nav class="eras" id="eras" aria-label="Eras de la línea de tiempo"></nav>
+
+<!-- MODAL: obra (alta / edición) -->
 <div class="modal-fondo" id="modalFondo">
   <div class="modal">
     <h3 id="modalTitulo">➕ Agregar obra</h3>
-    <div class="aviso-campos">Periodo: acepta <b>1880s</b>, <b>1846-1869</b>, <b>s. XIX</b>, <b>480 a.C.</b> → se guarda como <b>-1880 – -1870</b> / <b>+1954</b>. El texto original queda íntegro en la columna <b>PERIODO_ORIGINAL</b>.</div>
+    <div class="aviso-campos">Periodo: acepta <b>1880s</b>, <b>1846-1869</b>, <b>s. XIX</b>, <b>480 a.C.</b> → se guarda como <b>-1880 – -1870</b> / <b>+1954</b>. El texto original queda íntegro en <b>PERIODO_ORIGINAL</b>.</div>
     <div class="modal-fila">
-      <div><label>ÉPOCA</label><select id="mEpoca"></select></div>
+      <div><label>ÉPOCA</label><select id="mEpoca"></select><input type="text" id="mNuevaEpoca" placeholder="Nombre de la nueva época"></div>
       <div><label>TIPO</label><select id="mTipo"><option value="fic">Película</option><option value="doc">Documental</option></select></div>
     </div>
     <label>nombre</label><input type="text" id="mNombre">
@@ -189,6 +246,7 @@ body[data-modo="lectura"] .nav-btn{display:none}
       <div><label>duración</label><input type="text" id="mDuracion"></div>
     </div>
     <label>Director</label><input type="text" id="mDirector">
+    <label>Tema</label><input type="text" id="mTema" placeholder="revolución · propaganda · género · migrations…">
     <label>Periodo retratado</label><input type="text" id="mPeriodo" placeholder="1880s · 480 a.C. · s. XIX">
     <label>Rigor Histórico (1–10)</label><div class="estrellas-rigor" id="mRigor"></div>
     <label>Link</label><input type="text" id="mLink" placeholder="https://…">
@@ -206,7 +264,7 @@ body[data-modo="lectura"] .nav-btn{display:none}
 <div class="modal-fondo" id="loteFondo">
   <div class="modal ancho">
     <h3>📚 Carga masiva</h3>
-    <div class="aviso-campos">Pega filas enteras del CSV (con o sin cabecera). Se aceptan <b>;</b>, <b>,</b> o <b>|</b> como separador. Una fila con <b>14 campos</b> se respeta columna a columna; si trae menos, se aplica heurística.</div>
+    <div class="aviso-campos">Pega filas del CSV (con o sin cabecera). Se aceptan <b>;</b>, <b>,</b> o <b>|</b>. Una fila con <b id="loteNColumnas">16</b> campos se respeta columna a columna.</div>
     <div class="modal-fila">
       <div><label>ÉPOCA destino</label><select id="loteEpoca"></select></div>
       <div><label>TIPO por defecto</label><select id="loteTipo"><option value="fic">Película</option><option value="doc">Documental</option></select></div>
@@ -225,9 +283,19 @@ body[data-modo="lectura"] .nav-btn{display:none}
 <div class="modal-fondo" id="csvFondo">
   <div class="modal ancho">
     <h3 id="csvTitulo">📄 CSV</h3>
-    <div class="aviso-campos">Cabecera canónica: <b>14 columnas</b>, delimitador <b>;</b>, BOM UTF-8.</div>
+    <div class="aviso-campos">Cabecera canónica: <b id="csvNColumnas">16</b> columnas, delimitador <b>;</b>, BOM UTF-8.</div>
     <div id="reporte"></div>
     <div class="modal-botones"><button class="btn-cancelar" id="csvCerrar">Cerrar</button></div>
+  </div>
+</div>
+
+<!-- NUEVO-v0.8 · MODAL: créditos -->
+<div class="modal-fondo" id="creditosFondo">
+  <div class="modal ancho">
+    <h3>📜 Créditos</h3>
+    <div class="aviso-campos">Fuente: <b id="creditosFuente">GitHub</b></div>
+    <div id="creditosTexto">Cargando…</div>
+    <div class="modal-botones"><button class="btn-cancelar" id="creditosCerrar">Cerrar</button></div>
   </div>
 </div>
 
@@ -242,9 +310,9 @@ body[data-modo="lectura"] .nav-btn{display:none}
 
 <script>
 /* ============================================================
-   LÍNEA DE TIEMPO DE LA HUMANIDAD · v0.6
+   LÍNEA DE TIEMPO DE LA HUMANIDAD · v0.8
    ============================================================ */
-const VERSION = "0.6";
+const VERSION = "0.8";
 
 /* ============================================================
    CONFIGURACIÓN — edita sólo este bloque
@@ -254,17 +322,62 @@ const GH = {
   repo  : "linea-de-tiempo",
   rama  : "main",
   ruta  : "listafinal.csv",
-  autoMs: 45000          // 0 = guardado sólo manual
+  rutaCreditos : "creditos.txt",   // NUEVO-v0.8
+  autoMs: 45000
 };
-const OMDB_KEY   = "3f6a2893";
+const OMDB_KEY = "3f6a2893";
 const LECTURA_CON_FILTROS = true;
-const PERIODO_CANONICO = true;   // escribe "-73 – -71" / "+1954" en el CSV
-const PROTEGER_CSV      = true;  // FIX-SEG: mitiga CSV injection (=, +, @) prefijando '
-const OMDB_TTL_MS       = 30*24*3600*1000; // FIX-PERF: caché local de OMDb (30 días)
+const PERIODO_CANONICO = true;
+const PROTEGER_CSV = true;
+const OMDB_TTL_MS = 30*24*3600*1000;
+const OPS_NUEVA_EPOCA = "__nueva__";
+
+/* NUEVO-v0.8 · TIPOGRAFÍAS -----------------------------------
+   Cambia libremente estas tres pilas. Si quieres una webfont de
+   Google, pon aquí el nombre de la familia con '+' y pesos:
+     webfont: "Cormorant+Garamond:wght@500;700"
+   y se inyectará el <link> automáticamente.
+------------------------------------------------------------------- */
+const TIPOGRAFIA = {
+  webfont : "",
+  ui      : 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',
+  display : 'Georgia,"Palatino Linotype","Book Antiqua","Times New Roman",serif',
+  mono    : 'ui-monospace,"Cascadia Code",Consolas,"Liberation Mono",monospace'
+};
+
+/* NUEVO-v0.8 · IMÁGENES DE FONDO POR ERA -----------------------
+   PON AQUÍ LAS URL (http/https). La clave debe coincidir (sin
+   distinguir mayúsculas/acentos) con el nombre de la época.
+   Se usan SÓLO en la barra de la línea de tiempo.
+   Ejemplo:
+     "Edad Antigua": "https://…/roma.jpg",
+     "Guerras Mundiales": "https://…/ww2.jpg",
+------------------------------------------------------------------- */
+const IMAGENES_ERA = {
+  // "Edad Antigua":"",
+  // "Edad Media":"",
+  // "Renacimiento":"",
+  // "Era Revolucionaria":"",
+  // "Guerras Mundiales":"",
+  // "Era Contemporánea":""
+};
+const IMAGEN_ERA_DEFAULT = "";   // se usa si la era no tiene entrada
+
+/* NUEVO-v0.8 · COLOR POR ERA (opcional) ------------------------
+   Si no lo defines, se genera un tono determinista por el nombre.
+------------------------------------------------------------------- */
+const COLORES_ERA = {
+  // "Edad Antigua":"#c9a227",
+};
+
+/* NUEVO-v0.8 · MOTION BLUR ----------------------------------
+   0 = desactivado. Se aplica sólo mientras hay scroll rápido.
+------------------------------------------------------------------- */
+const MOTION_BLUR = true;
+const MOTION_BLUR_MAX = 3;       // px máximo de desenfoque horizontal
 
 /* ============================================================
-   ESQUEMA CANÓNICO — 14 columnas, delimitador ";"
-   (las 13 primeras conservan su posición exacta; la 14ª se añade al final)
+   ESQUEMA CANÓNICO — 16 columnas, delimitador ";"
    ============================================================ */
 const CAMPOS = [
   {k:"epoca",           h:"ÉPOCA"},
@@ -281,7 +394,8 @@ const CAMPOS = [
   {k:"tipo",            h:"TIPO"},
   {k:"nota",            h:"NOTA"},
   {k:"periodoOriginal", h:"PERIODO_ORIGINAL"},
-  {k:"poster",          h:"PÓSTER"}
+  {k:"poster",          h:"PÓSTER"},
+  {k:"tema",            h:"TEMA"}          // NUEVO-v0.8
 ];
 
 const CABECERA = CAMPOS.map(c=>c.h);
@@ -302,10 +416,10 @@ const ALIAS = {
   imdbID:["IMDBID","IMDB ID","ID IMDb"],
   tipo:["TIPO","TYPE","FORMATO"],
   nota:["NOTA","VALORACION","OPINION","NOTA DEL CRITICO","COMENTARIO"],
-  periodoOriginal:["PERIODO ORIGINAL","PERIODO_RAW","PERIODO TEXTO ORIGINAL","PERIODO SIN PARSEAR","PERIODO ENTRADA"]
+  periodoOriginal:["PERIODO ORIGINAL","PERIODO_RAW","PERIODO TEXTO ORIGINAL","PERIODO SIN PARSEAR","PERIODO ENTRADA"],
+  poster:["POSTER","POSTER URL","IMAGEN","PORTADA","IMAGE"],
+  tema:["TEMA","TEMAS","MATERIA","CATEGORIA","CATEGORY","GENERO","GENRE","TAGS"]   // NUEVO-v0.8
 };
-/* FIX-2: los encabezados CANÓNICOS también entran en el mapa, así la importación
-   se hace siempre por NOMBRE de columna y ya no depende del orden posicional. */
 CAMPOS.forEach(c=>{ const a = ALIAS[c.k] || (ALIAS[c.k]=[]); if(!a.includes(c.h)) a.push(c.h); });
 const MAPA_ALIAS = (()=>{const m={};for(const k in ALIAS)ALIAS[k].forEach(a=>m[normKey(a)]=k);return m;})();
 
@@ -316,14 +430,10 @@ const $ = id => document.getElementById(id);
 function norm(s){ return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toUpperCase(); }
 function normKey(s){ return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]/gu,"").toUpperCase(); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-const vacio = v => String(v==null?"":v).trim()==="";   // FIX-5
-
-/* FIX-SEG: sólo se aceptan esquemas http(s) en enlaces e imágenes */
+function escCssUrl(u){ return String(u==null?"":u).replace(/["\\]/g,"\\$&"); }
+const vacio = v => String(v==null?"":v).trim()==="";
 function safeURL(u){ u=String(u==null?"":u).trim(); return /^https?:\/\//i.test(u) ? u : ""; }
 
-/* FIX-SEG: CSV injection. Los valores que Excel interpretaría como fórmula
-   (=, +, @, o - seguido de no dígito) se prefijan con un apóstrofo al escribir
-   y se deshace al leer, de modo que el ida/y vuelta es transparente. */
 const PELIGRO_CSV = /^([=+@]|\-(?!\d))/;
 function protegerCelda(v){
   const s = String(v==null?"":v);
@@ -333,11 +443,9 @@ function desprotegerCelda(v){
   const s = String(v==null?"":v);
   return s.charAt(0)==="'" ? s.slice(1) : s;
 }
-
-/* FIX-1: csvEsc ahora TAMBIÉN cita el delimitador activo (;) y los alternativos */
 function csvEsc(v){
   v = String(v==null?"":v);
-  const prot = protegerCelda(v);                 // FIX-SEG
+  const prot = protegerCelda(v);
   return /["\n\r;|,]/.test(prot) ? '"'+prot.replace(/"/g,'""')+'"' : prot;
 }
 function detectarDelimitador(texto){
@@ -381,7 +489,7 @@ function decodificar(buf){
 async function leerTexto(file){ return decodificar(await file.arrayBuffer()); }
 
 /* ============================================================
-   FECHAS — formato astronómico: negativo = a.C., positivo = d.C.
+   FECHAS — formato astronómico
    ============================================================ */
 function romano2int(s){
   s = String(s||"").toUpperCase().replace(/[^IVXL]/g,"");
@@ -417,7 +525,6 @@ function _parsePeriodoReal(txt){
   if(ini>fin){ const x=ini; ini=fin; fin=x; }
   return { ini, fin };
 }
-/* FIX-PERF: memoización. Antes se llamaba 3 veces por tarjeta en cada render. */
 const _ppCache = new Map();
 function parsePeriodo(txt){
   const k = String(txt==null?"":txt);
@@ -434,7 +541,7 @@ function etiquetaPeriodo(ini, fin){
 }
 function sigloDe(anio){
   if(anio===null||anio===undefined||isNaN(anio)) return null;
-  if(anio===0) return 1;                       // FIX-BORDE: el "año 0" no existe
+  if(anio===0) return 1;
   return anio<=0 ? Math.floor((-anio-1)/100)+1 : Math.floor((anio-1)/100)+1;
 }
 function etiquetaSiglo(anio){
@@ -457,13 +564,40 @@ function registrarEpoca(n){
   return ep;
 }
 
+/* NUEVO-v0.8 · color e imagen por era ------------------------- */
+function colorEra(nombre){
+  if(COLORES_ERA[nombre]) return COLORES_ERA[nombre];
+  const k = normKey(nombre||"");
+  let h=0; for(let i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))>>>0;
+  const hue = h % 360;
+  return `hsl(${hue} 62% 58%)`;
+}
+function imagenEra(nombre){
+  const directa = IMAGENES_ERA[nombre];
+  if(directa) return safeURL(directa);
+  const k = normKey(nombre||"");
+  const found = Object.keys(IMAGENES_ERA).find(x=>normKey(x)===k);
+  if(found) return safeURL(IMAGENES_ERA[found]);
+  return safeURL(IMAGEN_ERA_DEFAULT);
+}
+function rangoDeEpoca(ep){
+  let ini=null, fin=null;
+  ep.filas.forEach(f=>{
+    const r=parsePeriodo(f.periodo);
+    if(r){ if(ini===null||r.ini<ini) ini=r.ini; if(fin===null||r.fin>fin) fin=r.fin; }
+    else { const y=parseInt(String(f.anioEstreno||"").match(/\d{4}/),10); if(!isNaN(y)){ if(ini===null||y<ini) ini=y; if(fin===null||y>fin) fin=y; } }
+  });
+  if(ini===null) return "sin fecha";
+  return ini===fin ? conSigno(ini) : conSigno(ini)+" – "+conSigno(fin);
+}
+
 /* ============================================================
    FILAS
    ============================================================ */
 function filaNueva(){
   return { epoca:"", nombre:"", imdb:"", anioEstreno:"", duracion:"", director:"",
            periodo:"", periodoOriginal:"", rigor:0, link:"", sinopsis:"", imdbID:"", tipo:"fic",
-           nota:"", poster:"", periodoRaw:"", __epoca:"" };
+           nota:"", poster:"", tema:"", periodoRaw:"", __epoca:"", __completo:false };
 }
 function normalizarFila(f){
   const base = filaNueva();
@@ -471,9 +605,8 @@ function normalizarFila(f){
   base.rigor = Math.max(0, Math.min(10, parseInt(base.rigor,10)||0));
   base.tipo  = /doc/i.test(normKey(base.tipo)) ? "doc" : "fic";
   ["nombre","imdb","anioEstreno","duracion","director","periodo","periodoOriginal",
-   "link","sinopsis","imdbID","nota","poster","epoca"].forEach(k=> base[k]=String(base[k]==null?"":base[k]).trim());
+   "link","sinopsis","imdbID","nota","poster","tema","epoca"].forEach(k=> base[k]=String(base[k]==null?"":base[k]).trim());
 
-  /* FIX-14: el texto escrito por el usuario se conserva SIEMPRE, parse o no. */
   const original = base.periodoOriginal || base.periodo;
   base.periodoOriginal = original;
   base.periodoRaw      = original;
@@ -482,7 +615,6 @@ function normalizarFila(f){
   if(r) base.periodo = etiquetaPeriodo(r.ini, r.fin);
   return base;
 }
-/* FIX-5: fusión NO destructiva — lo vacío nunca pisa lo que ya había. */
 function fusionaFila(prev, nuevo){
   const out = Object.assign(filaNueva(), prev||{});
   Object.keys(nuevo||{}).forEach(k=>{ if(!vacio(nuevo[k])) out[k]=nuevo[k]; });
@@ -495,7 +627,7 @@ function fusionar(destino, origen){
     if(!f.nombre) return;
     const i = destino.findIndex(x=>(x.imdbID&&f.imdbID&&x.imdbID===f.imdbID)
                                 || (normKey(x.nombre)===normKey(f.nombre) && (x.anioEstreno||"")===(f.anioEstreno||"")));
-    if(i>=0) destino[i] = fusionaFila(destino[i], f);   // FIX-5
+    if(i>=0) destino[i] = fusionaFila(destino[i], f);
     else destino.push(f);
   });
 }
@@ -522,7 +654,7 @@ function csvAFilas(texto, epocaDefecto){
   datos.forEach(fila=>{
     if(!fila.some(c=>String(c||"").trim()!=="")) return;
     const o=filaNueva();
-    fila.forEach((v,i)=>{ const k=claves[i]; if(k) o[k]=desprotegerCelda(v); });   // FIX-SEG
+    fila.forEach((v,i)=>{ const k=claves[i]; if(k) o[k]=desprotegerCelda(v); });
     if(!o.epoca) o.epoca = epocaDefecto || "";
     salida.push(normalizarFila(o));
   });
@@ -537,12 +669,13 @@ function fusionarTodo(filas){
 }
 
 /* ============================================================
-   GITHUB — lectura pública (raw) + escritura con token
+   GITHUB
    ============================================================ */
 const TOKEN_KEY = "gh_token";
 const GH_API = "https://api.github.com";
 const urlRaw   = () => `https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.rama}/${GH.ruta}`;
 const urlPages = () => `https://${GH.owner}.github.io/${GH.repo}/${GH.ruta}`;
+const urlRawDoc = doc => `https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.rama}/${doc}`;
 const GH_ok = () => !!GH.owner && !!GH.repo;
 const tokenGH = () => localStorage.getItem(TOKEN_KEY) || "";
 function hdrs(json){
@@ -556,7 +689,7 @@ function setEstado(txt, ok){
   n.textContent = txt;
   const b=$("btnSubir"); if(b){ b.classList.remove("ok","mal"); if(ok===1) b.classList.add("ok"); if(ok===2) b.classList.add("mal"); }
 }
-let shaBase=null, sucioNube=false, timerNube=null, ultimoShaLocal=null;
+let shaBase=null, sucioNube=false, timerNube=null;
 
 async function leerNube(){
   if(!GH_ok()){ setEstado("⚠️ configura GH.owner y GH.repo",2); return 0; }
@@ -564,8 +697,6 @@ async function leerNube(){
   let r;
   try{ r = await fetch(urlRaw()+"?t="+Date.now(), {cache:"no-store"}); }
   catch(e){ r = null; }
-  /* FIX-6: el fallback a Pages también se prueba con respuesta HTTP mala,
-     no sólo con fallo de red (repo privado, rama equivocada, 403, 404…) */
   if(!r || !r.ok){
     try{ const r2 = await fetch(urlPages()+"?t="+Date.now(), {cache:"no-store"});
          if(r2.ok || r2.status!==404) r = r2; }catch(e){}
@@ -620,7 +751,7 @@ function marcarCambioNube(){
 }
 function guardarLocal(){
   try{ const d={}; epocas.forEach(e=>d[e.subtitulo]=e.filas); localStorage.setItem("filasCSV", JSON.stringify(d)); }
-  catch(e){ setEstado("⚠️ localStorage lleno, no se guarda en local",2); }   // FIX-BORDE
+  catch(e){ setEstado("⚠️ localStorage lleno",2); }
 }
 function cargarLocal(){
   try{ const d=JSON.parse(localStorage.getItem("filasCSV")||"{}");
@@ -631,8 +762,6 @@ function cargarLocal(){
    OMDb
    ============================================================ */
 const OMDB = "https://www.omdbapi.com/?apikey="+OMDB_KEY;
-/* FIX-PERF: caché en localStorage. Evita re-consultar lo mismo en cada arranque
-   y reduce muchísimo el consumo de la cuota diaria de la clave. */
 const OMDB_CACHE_KEY = "omdb_cache";
 let omdbCache = (()=>{ try{ return JSON.parse(localStorage.getItem(OMDB_CACHE_KEY)||"{}"); }catch(e){ return {}; } })();
 let omdbCacheDirty=false;
@@ -640,7 +769,7 @@ function volcarCacheOMDb(){
   if(!omdbCacheDirty) return;
   try{
     const claves = Object.keys(omdbCache);
-    if(claves.length>600){                                     // poda simple de las más viejas
+    if(claves.length>600){
       claves.sort((a,b)=>(omdbCache[a].t||0)-(omdbCache[b].t||0));
       claves.slice(0, claves.length-400).forEach(k=>delete omdbCache[k]);
     }
@@ -650,67 +779,40 @@ function volcarCacheOMDb(){
 }
 window.addEventListener("beforeunload", volcarCacheOMDb);
 async function omdbJSON(params){
-  const ck = params;
-  const hit = omdbCache[ck];
+  const hit = omdbCache[params];
   if(hit && (Date.now()-hit.t) < OMDB_TTL_MS) return hit.d;
   try{
     const r=await fetch(OMDB+"&"+params,{cache:"no-store"});
     const j=await r.json();
     const dato = (j&&j.Response==="True") ? j : null;
-    omdbCache[ck] = { t:Date.now(), d:dato };
+    omdbCache[params] = { t:Date.now(), d:dato };
     omdbCacheDirty=true;
     return dato;
   }catch(e){ return null; }
 }
 function aplicarOMDbAFila(f,j){
-  // FIX: OMDb devuelve "N/A" en lugar de vacío; hay que tratarlo como vacío
   const na = v => {
     const s = String(v == null ? "" : v).trim();
     return (!s || /^n\/?a$/i.test(s)) ? "" : s;
   };
-
-  f.imdbID = na(j?.imdbID) || f.imdbID;
-  if(!f.nombre && na(j?.Title)) f.nombre = na(j?.Title);
-  if(!na(f.imdb) && na(j?.imdbRating)) f.imdb = na(j?.imdbRating);
-  if(!na(f.anioEstreno) && na(j?.Year)) f.anioEstreno = na(j?.Year);
-  if(!na(f.duracion) && na(j?.Runtime)) f.duracion = na(j?.Runtime);
-  if(!na(f.director) && na(j?.Director)) f.director = na(j?.Director);
-  if(!na(f.sinopsis) && na(j?.Plot)) f.sinopsis = na(j?.Plot);
-  if(!na(f.poster) && na(j?.Poster)) f.poster = na(j?.Poster);
-
+  if(!j) return false;
+  f.imdbID = na(j.imdbID) || f.imdbID;
+  if(!f.nombre && na(j.Title)) f.nombre = na(j.Title);
+  if(!f.imdb && na(j.imdbRating)) f.imdb = na(j.imdbRating);
+  if(!f.anioEstreno && na(j.Year)) f.anioEstreno = na(j.Year);
+  if(!f.duracion && na(j.Runtime)) f.duracion = na(j.Runtime);
+  if(!f.director && na(j.Director)) f.director = na(j.Director);
+  if(!f.sinopsis && na(j.Plot)) f.sinopsis = na(j.Plot);
+  if(!f.poster && na(j.Poster)) f.poster = na(j.Poster);
   return !!(j && j.imdbID);
-}
-async function autocompletarOMDb(){
-  let hechos = 0;
-  for(const ep of epocas) for(const f of ep.filas){
-
-    // 1) Si no hay imdbID, intentar resolverlo por título
-    if(!f.imdbID && f.nombre && !__sinID.has(claveUnica(f))){
-      const id = await resolverIDPorTitulo(f);
-      if(id){ f.imdbID = id; hechos++; }
-      else   { __sinID.add(claveUnica(f)); }   // no reintentar en bucle
-      await new Promise(r=>setTimeout(r,150));
-    }
-
-    // 2) Detalle por imdbID (póster, año, director, sinopsis)
-    if(f.imdbID && (!f.__completo || !safeURL(f.poster))){
-      const j = await omdbJSON("i=" + encodeURIComponent(f.imdbID) + "&plot=short");
-      if(aplicarOMDbAFila(f, j)){ f.__completo = true; hechos++; }
-      await new Promise(r=>setTimeout(r,120));
-    }
-  }
-  if(hechos){ volcarCacheOMDb(); guardarLocal(); renderizar(); marcarCambioNube(); }
 }
 const __sinID = new Set();
 function claveUnica(f){ return normKey(f.nombre) + "|" + (f.anioEstreno || ""); }
-
 async function resolverIDPorTitulo(f){
   const q = String(f.nombre || "").trim();
   if(!q) return null;
   const j = await omdbJSON("s=" + encodeURIComponent(q));
   if(!j || !j.Search || !j.Search.length) return null;
-
-  // Preferir la coincidencia cuyo Year contenga el año que tengamos
   const ano = String(f.anioEstreno || "").match(/\d{4}/);
   let mejor = j.Search[0];
   if(ano){
@@ -719,10 +821,26 @@ async function resolverIDPorTitulo(f){
   }
   return mejor.imdbID || null;
 }
-
+async function autocompletarOMDb(){
+  let hechos = 0;
+  for(const ep of epocas) for(const f of ep.filas){
+    if(!f.imdbID && f.nombre && !__sinID.has(claveUnica(f))){
+      const id = await resolverIDPorTitulo(f);
+      if(id){ f.imdbID = id; hechos++; }
+      else { __sinID.add(claveUnica(f)); }
+      await new Promise(r=>setTimeout(r,150));
+    }
+    if(f.imdbID && (!f.__completo || !safeURL(f.poster))){
+      const j = await omdbJSON("i=" + encodeURIComponent(f.imdbID) + "&plot=short");
+      if(aplicarOMDbAFila(f, j)){ f.__completo = true; hechos++; }
+      await new Promise(r=>setTimeout(r,120));
+    }
+  }
+  if(hechos){ volcarCacheOMDb(); guardarLocal(); renderizar(); marcarCambioNube(); }
+}
 
 /* ============================================================
-   BUSCADOR
+   BUSCADOR IMDb
    ============================================================ */
 let timerBusca=null;
 $("inputBusqueda").addEventListener("input",()=>{
@@ -738,7 +856,7 @@ async function buscarOMDb(q){
   const lista=(j&&j.Search)?j.Search.slice(0,8):[];
   if(!lista.length){ caja.innerHTML='<div class="mensaje">Sin resultados</div>'; return; }
   caja.innerHTML=lista.map(r=>{
-    const poster = safeURL(r.Poster);                            // FIX-SEG
+    const poster = safeURL(r.Poster);
     return '<div class="sugerencia" data-id="'+esc(r.imdbID)+'">'
     +(poster?'<img src="'+esc(poster)+'" alt="" loading="lazy">':'<div class="sin-poster">🎬</div>')
     +'<div><div class="tit">'+esc(r.Title)+'</div><div class="det">'+esc(r.Year||"")+' · '+esc(r.imdbID)+'</div></div></div>';
@@ -752,12 +870,25 @@ $("sugerencias").addEventListener("click",e=>{
 document.addEventListener("click",e=>{ if(!e.target.closest(".buscador")) $("sugerencias").classList.remove("visible"); });
 
 /* ============================================================
+   EDICIÓN IN-PLACE
+   ============================================================ */
+let editando = null;
+function cerrarModal(){ $("modalFondo").classList.remove("visible"); editando = null; }
+function editarFila(epocaNombre, idx){
+  const ep = epocaDe(epocaNombre); if(!ep) return;
+  const f  = ep.filas[idx];        if(!f)  return;
+  editando = { epoca: ep.subtitulo, idx: idx };
+  abrirModal(Object.assign({}, f, { __editar:true, epoca: ep.subtitulo }));
+}
+
+/* ============================================================
    MODAL: obra
    ============================================================ */
 function poblarSelectEpocas(sel){
   const valor = sel.value;
-  sel.innerHTML = epocas.map(e=>'<option value="'+esc(e.subtitulo)+'">'+esc(e.subtitulo)+"</option>").join("");
-  if(valor) sel.value = valor;
+  sel.innerHTML = epocas.map(e=>'<option value="'+esc(e.subtitulo)+'">'+esc(e.subtitulo)+"</option>").join("")
+                 + '<option value="'+OPS_NUEVA_EPOCA+'">➕ Nueva época…</option>';
+  if(valor && [...sel.options].some(o=>o.value===valor)) sel.value = valor;
 }
 function pintarRigor(valor){
   const n=Math.max(0,Math.min(10,parseInt(valor,10)||0));
@@ -767,11 +898,11 @@ function pintarRigor(valor){
 }
 function abrirModal(pref){
   pref=pref||{};
+  if(!pref.__editar) editando=null;
+  $("modalTitulo").textContent = pref.__editar ? "✏️ Editar obra" : "➕ Agregar obra";
   $("mNombre").value=pref.nombre||""; $("mImdb").value=pref.imdb||"";
   $("mAño").value=pref.anioEstreno||""; $("mDuracion").value=pref.duracion||"";
-  $("mDirector").value=pref.director||"";
-  /* FIX-14: se reabre con el texto ORIGINAL, no con el canónico, para que
-     "s. XIX" no se convierta silenciosamente en "+1801 – +1900" al guardar. */
+  $("mDirector").value=pref.director||""; $("mTema").value=pref.tema||"";
   $("mPeriodo").value = pref.periodoOriginal || pref.periodo || "";
   $("mPeriodoOriginal").value = pref.periodoOriginal || "";
   $("mLink").value=pref.link||""; $("mSinopsis").value=pref.sinopsis||"";
@@ -779,31 +910,60 @@ function abrirModal(pref){
   $("mPoster").value=pref.poster||""; $("mTipo").value=pref.tipo||"fic";
   poblarSelectEpocas($("mEpoca"));
   if(pref.epoca && epocaDe(pref.epoca)) $("mEpoca").value=pref.epoca;
+  else if(epocas.length) $("mEpoca").value = epocas[0].subtitulo;
+  $("mNuevaEpoca").value=""; $("mNuevaEpoca").style.display="none";
   pintarRigor(pref.rigor||0);
   $("modalFondo").classList.add("visible"); $("mNombre").focus();
 }
+$("mEpoca").addEventListener("change",()=>{
+  $("mNuevaEpoca").style.display = ($("mEpoca").value===OPS_NUEVA_EPOCA) ? "block" : "none";
+  if($("mEpoca").value===OPS_NUEVA_EPOCA) $("mNuevaEpoca").focus();
+});
 $("mRigor").addEventListener("click",e=>{
   const s=e.target.closest("span[data-v]"); if(!s) return;
   const v=+s.dataset.v, cur=+$("mRigor").dataset.valor;
   pintarRigor(v===cur?0:v);
 });
 $("btnManual").addEventListener("click",()=>abrirModal({ epoca:epocas[0].subtitulo }));
-$("btnCancelar").addEventListener("click",()=>$("modalFondo").classList.remove("visible"));
-$("modalFondo").addEventListener("click",e=>{ if(e.target===$("modalFondo")) $("modalFondo").classList.remove("visible"); });
+$("btnCancelar").addEventListener("click", cerrarModal);
+$("modalFondo").addEventListener("click", e=>{ if(e.target===$("modalFondo")) cerrarModal(); });
+
 $("btnGuardar").addEventListener("click",()=>{
+  let epocaSel = $("mEpoca").value;
+  if(epocaSel===OPS_NUEVA_EPOCA){
+    const nueva = $("mNuevaEpoca").value.trim();
+    if(!nueva){ alert("Escribe el nombre de la nueva época."); $("mNuevaEpoca").focus(); return; }
+    epocaSel = nueva;
+  }
   const f = normalizarFila({
-    epoca:$("mEpoca").value, nombre:$("mNombre").value, imdb:$("mImdb").value,
+    epoca:epocaSel, nombre:$("mNombre").value, imdb:$("mImdb").value,
     anioEstreno:$("mAño").value, duracion:$("mDuracion").value, director:$("mDirector").value,
-    periodo:$("mPeriodo").value, rigor:$("mRigor").dataset.valor, link:$("mLink").value,
-    sinopsis:$("mSinopsis").value, imdbID:$("mImdbID").value, poster:$("mPoster").value,
-    tipo:$("mTipo").value, nota:$("mNota").value
+    tema:$("mTema").value, periodo:$("mPeriodo").value, rigor:$("mRigor").dataset.valor,
+    link:$("mLink").value, sinopsis:$("mSinopsis").value, imdbID:$("mImdbID").value,
+    poster:$("mPoster").value, tipo:$("mTipo").value, nota:$("mNota").value
   });
   if(!f.nombre){ alert("El nombre es obligatorio."); $("mNombre").focus(); return; }
-  const ep = registrarEpoca(f.epoca);
-  f.epoca = ep.subtitulo;
-  fusionar(ep.filas,[f]);
-  $("modalFondo").classList.remove("visible");
-  cambio(); renderizar();
+
+  const eraEdicion = !!editando;
+
+  if(eraEdicion){
+    const epAnt = epocaDe(editando.epoca);
+    if(epAnt && epAnt.filas[editando.idx]!==undefined){
+      if(normKey(epAnt.subtitulo)===normKey(f.epoca)){
+        epAnt.filas[editando.idx] = f;
+      } else {
+        epAnt.filas.splice(editando.idx,1);
+        const epN = registrarEpoca(f.epoca); f.epoca = epN.subtitulo; epN.filas.push(f);
+      }
+    }
+  } else {
+    const ep = registrarEpoca(f.epoca); f.epoca = ep.subtitulo;
+    fusionar(ep.filas,[f]);
+  }
+
+  cerrarModal();
+  cambio(eraEdicion);
+  renderizar();
   if(f.imdbID) autocompletarOMDb();
 });
 
@@ -812,9 +972,6 @@ $("btnGuardar").addEventListener("click",()=>{
    ============================================================ */
 const esRating = s => /^\d{1,2}([.,]\d{1,2})?$/.test(String(s).trim());
 
-/* FIX-3: si la línea trae exactamente CAMPOS.length campos se respeta el orden
-   columna a columna (sin tocar nada). Sólo si trae menos se aplica heurística,
-   y ahora sin eliminar las celdas vacías. */
 function parseLineaLote(linea){
   const d = detectarDelimitador(linea);
   const partesRaw = (d==="|") ? linea.split("|") : (parseCSV(linea,d)[0]||[]);
@@ -832,7 +989,7 @@ function parseLineaLote(linea){
     if(!t) return;
     if(/^tt\d+$/i.test(t))                 { if(!f.imdbID) f.imdbID=t.toLowerCase(); return; }
     if(/^(1[5-9]\d{2}|20\d{2})$/.test(t)){ if(!f.anioEstreno) f.anioEstreno=t; return; }
-    if(esRating(t)) return;                                  // FIX-3: antes se comía la nota
+    if(esRating(t)) return;
     if(/^\d{1,2}$/.test(t))                 { if(!f.rigor) f.rigor=parseInt(t,10); return; }
     if(/^\d{4}$/.test(t) && !f.periodo)     { f.periodo=t; return; }
     if(parsePeriodo(t) && !f.periodo)        { f.periodo=t; return; }
@@ -861,7 +1018,7 @@ $("loteGo").addEventListener("click",()=>{
   });
   fusionar(ep.filas,nuevas);
   $("loteFondo").classList.remove("visible"); $("loteTexto").value="";
-  cambio(); renderizar(); autocompletarOMDb();
+  cambio(true); renderizar(); autocompletarOMDb();
 });
 
 /* ============================================================
@@ -878,7 +1035,7 @@ function verificarDatos(){
     if(!parsePeriodo(f.periodo)) p.push("· periodo no reconocible: '"+f.periodoOriginal+"' ("+f.nombre+")");
     if(f.rigor<0||f.rigor>10) p.push("· rigor fuera de 1–10: "+f.nombre);
     if(f.anioEstreno && !/^\d{4}/.test(f.anioEstreno)) p.push("· año de estreno raro: '"+f.anioEstreno+"'");
-    if(f.link && !safeURL(f.link)) p.push("· link no es http(s): '"+f.link+"' ("+f.nombre+")");   // FIX-SEG
+    if(f.link && !safeURL(f.link)) p.push("· link no es http(s): '"+f.link+"' ("+f.nombre+")");
   }));
   return p;
 }
@@ -917,9 +1074,29 @@ $("btnSincronizar").addEventListener("click",async()=>{
 $("btnSubir").addEventListener("click",escribirNube);
 
 /* ============================================================
+   NUEVO-v0.8 · CRÉDITOS (creditos.txt en GitHub)
+   ============================================================ */
+$("btnCreditos").addEventListener("click",async()=>{
+  $("creditosFondo").classList.add("visible");
+  $("creditosTexto").textContent = "Cargando…";
+  $("creditosFuente").textContent = GH.owner+"/"+GH.repo+" · "+GH.rutaCreditos;
+  try{
+    let r = await fetch(urlRawDoc(GH.rutaCreditos)+"?t="+Date.now(), {cache:"no-store"});
+    if(!r.ok) r = await fetch(`https://${GH.owner}.github.io/${GH.repo}/${GH.rutaCreditos}?t="+Date.now()`, {cache:"no-store"});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    $("creditosTexto").textContent = decodificar(await r.arrayBuffer());
+  }catch(e){
+    $("creditosTexto").textContent = "No se pudieron cargar los créditos ("+e.message+").\n\nCrea el fichero "+GH.rutaCreditos+" en el repositorio "+GH.owner+"/"+GH.repo+" (rama "+GH.rama+") y vuelve a intentarlo.";
+  }
+});
+$("creditosCerrar").addEventListener("click",()=>$("creditosFondo").classList.remove("visible"));
+$("creditosFondo").addEventListener("click",e=>{ if(e.target===$("creditosFondo")) $("creditosFondo").classList.remove("visible"); });
+
+/* ============================================================
    RENDER
    ============================================================ */
 const pista = $("pista");
+let cintaActiva = null;
 const RIGOR_TEXTOS=["","1 · Muy libre (fantasía)","2 · Licencia evidente","3 · Libre","4 · Algo libre","5 · Fidedigna",
   "6 · Fidedigna+","7 · Rigurosa","8 · Muy rigurosa","9 · Casi documental","10 · Rigor documental"];
 function rigorHTML(rigor){
@@ -930,43 +1107,55 @@ function rigorHTML(rigor){
   return '<div class="rigor-caja"><strong>Rigor Histórico:</strong> <b style="color:#ffd166">'+n+"/10</b><span class=\"rigor-dots\">"+d
         +'</span><div class="rigor-texto">'+(RIGOR_TEXTOS[n]||"")+"</div></div>";
 }
-function tarjetaHTML(f,epoca){
+function tarjetaHTML(f,epoca,idx){
   const r = parsePeriodo(f.periodo);
   const ini = r ? r.ini : "";
   const fin = r ? r.fin : "";
   const per = r ? etiquetaPeriodo(r.ini,r.fin) : "";
-  const posterSeguro = safeURL(f.poster);                             // FIX-SEG
+  const posterSeguro = safeURL(f.poster);
   const posterImg = posterSeguro
       ? '<img loading="lazy" decoding="async" src="'+esc(posterSeguro)+'" alt="" onerror="this.style.display=\'none\'">'
       : "";
   const fb = (f.poster && !posterSeguro) ? "⚠️" : (f.poster ? "" : (f.tipo==="doc"?"🎥":"🎬"));
   const badge = f.imdb && f.imdb!=="N/D" ? '<span class="badge-imdb">★ IMDb '+esc(f.imdb)+"</span>" : "";
   const chip = epoca ? '<span class="chip">'+esc(epoca)+"</span>" : "";
-  const urlVideo = safeURL(f.link);                                     // FIX-SEG
+  const temaBadge = f.tema ? '<span class="badge-tema">'+esc(f.tema)+"</span>" : "";
+  const urlVideo = safeURL(f.link);
   const link = urlVideo ? '<a class="link-video" href="'+esc(urlVideo)+'" target="_blank" rel="noopener noreferrer">▶ Ver video</a>' : "";
   const nota = f.nota ? '<div class="valoracion"><span class="v-fuente">NOTA</span><div class="v-texto">'+esc(f.nota)+"</div></div>" : "";
   const sig = r ? etiquetaSiglo(r.ini) : "";
+  const colorEraTarjeta = COLORES_ERA[epoca] || `hsl(${hueDeEra(epoca)} 62% 58%)`;
 
-  return '<div class="tarjeta '+f.tipo+'" data-anio="'+ini+'" data-aniofin="'+fin+'" data-epoca="'+esc(epoca)+'">'
+  return '<div class="tarjeta '+f.tipo+'" data-anio="'+ini+'" data-aniofin="'+fin+'" data-epoca="'+esc(epoca)+'" data-idx="'+idx+'"'
+    + ' data-nombre="'+esc(f.nombre||"")+'" data-director="'+esc(f.director||"")+'" data-tema="'+esc(f.tema||"")+'"'
+    + ' data-anio-estreno="'+esc(f.anioEstreno||"")+'" data-periodo="'+esc(per)+'" style="--era-color:'+colorEraTarjeta+'">'
     + '<div class="poster-mini">'+posterImg+fb+"</div>"
     + '<div class="tarjeta-cabecera"><div class="tarjeta-titulos">'
       + '<div class="nombre">'+esc(f.nombre||"—")+"</div>"
       + '<div class="anio" title="'+esc(sig)+(f.periodoOriginal?' · original: '+esc(f.periodoOriginal):"")+'">'
         + (per ? "🕰️ "+per : "🕰️ sin fecha")
         + (f.anioEstreno ? " · 📅 "+esc(f.anioEstreno) : "")+"</div>"
-      + badge + chip
-    + "</div>"
-    + '<div class="pie-tarjeta"><span class="flecha">▼</span><button class="btn-borrar" title="Eliminar">✕</button></div>'
-    + "</div>"
+      + badge + chip + temaBadge
+    + "</div></div>"
+    + '<div class="pie-tarjeta"><span class="flecha">▼</span><span class="acciones">'
+      + '<button class="btn-editar" title="Editar obra">✏️</button>'
+      + '<button class="btn-borrar" title="Eliminar">✕</button>'
+      + '</span></div>'
     + '<div class="tarjeta-cuerpo"><div class="cuerpo-inner"><div class="info">'
       + "<strong>Título:</strong> "+esc(f.nombre||"—")+"<br>"
       + "<strong>año de estreno:</strong> "+esc(f.anioEstreno||"—")+" · <strong>duración:</strong> "+esc(f.duracion||"—")+"<br>"
       + "<strong>Director:</strong> "+esc(f.director||"—")+"<br>"
+      + (f.tema ? "<strong>Tema:</strong> "+esc(f.tema)+"<br>" : "")
       + "<strong>Periodo retratado:</strong> "+(per||"—")+(sig&&per?" · "+sig:"")
         +(f.periodoOriginal && per && f.periodoOriginal!==per ? ' <span class="rigor-texto">(original: '+esc(f.periodoOriginal)+")</span>" : "")+"<br>"
       + (f.sinopsis ? "<strong>sinopsis:</strong> "+esc(f.sinopsis)+"<br>" : "")
       + rigorHTML(f.rigor) + nota + link
     + "</div></div></div></div>";
+}
+function hueDeEra(nombre){
+  const k = normKey(nombre||"");
+  let h=0; for(let i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))>>>0;
+  return h % 360;
 }
 let filtroActivo="todos";
 function ordenarCronologia(pares){
@@ -980,19 +1169,58 @@ function ordenarCronologia(pares){
     return String(a.f.nombre||"").localeCompare(String(b.f.nombre||""),"es");
   });
 }
+
+/* NUEVO-v0.8 · barra de eras -------------------------------- */
+function renderizarEras(){
+  const cont=$("eras"); if(!cont) return;
+  const anterior = cont.scrollLeft;
+  cont.innerHTML="";
+  epocas.forEach(ep=>{
+    const img = imagenEra(ep.subtitulo);
+    const btn=document.createElement("button");
+    btn.className="era-btn";
+    btn.type="button";
+    btn.dataset.epoca=ep.subtitulo;
+    btn.title="Ir a "+ep.subtitulo;
+    btn.style.setProperty("--era-color", colorEra(ep.subtitulo));
+    btn.style.setProperty("--era-img", img ? `url("${escCssUrl(img)}")` : "none");
+    btn.innerHTML = '<span class="era-bg"></span><span class="era-txt">'+esc(ep.subtitulo)+'</span>'
+                  + '<span class="era-meta">'+esc(rangoDeEpoca(ep))+'</span>'
+                  + '<span class="era-n">'+ep.filas.length+' obras</span>';
+    cont.appendChild(btn);
+  });
+  cont.scrollLeft = anterior;
+  marcarEraActiva();
+}
+cont?0:0;
+function irAEpoca(nombre){
+  const k=normKey(nombre);
+  const t=[...pista.querySelectorAll(".tarjeta")].find(x=>normKey(x.dataset.epoca||"")===k && !x.classList.contains("oculta"));
+  if(t) scrollA(t);
+}
+function marcarEraActiva(){
+  const cont=$("eras"); if(!cont) return;
+  const primera=primeraTarjetaVisible();
+  const epoca = primera ? primera.dataset.epoca : null;
+  [...cont.querySelectorAll(".era-btn")].forEach(b=>b.classList.toggle("activa", normKey(b.dataset.epoca)===normKey(epoca)));
+}
+$("eras").addEventListener("click",e=>{
+  const b=e.target.closest(".era-btn"); if(!b) return;
+  irAEpoca(b.dataset.epoca);
+});
+
 function renderizar(){
-  /* FIX-PERF: se conserva la posición relativa del usuario entre re-renderizados */
   const ancla = (()=>{ const izq=pista.getBoundingClientRect().left+2;
     return [...pista.querySelectorAll(".tarjeta:not(.oculta)")].find(t=>t.getBoundingClientRect().right>izq)||null; })();
   const claveAncla = ancla ? (ancla.dataset.anio+"|"+ancla.dataset.epoca) : null;
 
   pista.innerHTML="";
   const pares=[];
-  epocas.forEach(ep=>ep.filas.forEach(f=>pares.push({f:f,epoca:ep.subtitulo})));
+  epocas.forEach(ep=>ep.filas.forEach((f,i)=>pares.push({f:f,epoca:ep.subtitulo,idx:i})));
   const orden=ordenarCronologia(pares);
-  const cinta=document.createElement("div"); cinta.className="cinta";
+  const cinta=document.createElement("div"); cinta.className="cinta"; cintaActiva=cinta;
   let sigloAnt=null;
-  orden.forEach(({f,epoca})=>{
+  orden.forEach(({f,epoca,idx})=>{
     const r=parsePeriodo(f.periodo);
     const s=r?sigloDe(r.ini):null;
     if(s!==null&&s!==sigloAnt){
@@ -1002,12 +1230,13 @@ function renderizar(){
       sigloAnt=s;
     }
     if(s===null) sigloAnt=null;
-    cinta.insertAdjacentHTML("beforeend",tarjetaHTML(f,epoca));
+    cinta.insertAdjacentHTML("beforeend",tarjetaHTML(f,epoca,idx));
   });
   if(!orden.length) cinta.innerHTML='<div class="vacio">Sin obras. Pulsa 🔍 para buscar en IMDb, ➕ Manual o ☁️ Bajar de GitHub.</div>';
   const cola=document.createElement("div"); cola.style.cssText="width:80px;flex-shrink:0";
   cinta.appendChild(cola);
   pista.appendChild(cinta);
+  renderizarEras();
   aplicarFiltro();
 
   if(claveAncla){
@@ -1029,9 +1258,11 @@ $("filtros").addEventListener("click",e=>{
 });
 
 /* ============================================================
-   SCROLL: rueda + arrastre + teclado
+   SCROLL + NUEVO-v0.8 motion blur
    ============================================================ */
 let huboDrag=false;
+const PREFIERE_MENOS = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 pista.addEventListener("wheel",e=>{
   const h=Math.abs(e.deltaX)>Math.abs(e.deltaY);
   const f=e.deltaMode===1?18:(e.deltaMode===2?pista.clientWidth*0.6:1);
@@ -1081,11 +1312,39 @@ function actualizarUI(){
     $("indicador").innerHTML="🕰️ <span>"+(a===""?"Sin fecha":etiquetaPeriodo(+a,b===""?null:+b))+"</span>"
                             +(ep?' <span class="epoca-ind">· '+esc(ep)+"</span>":"");
   } else $("indicador").textContent="—";
+  marcarEraActiva();
 }
-/* FIX-PERF: throttle con requestAnimationFrame. Antes se hacían N consultas de
-   layout por cada evento de scroll (decenas por segundo). */
-let _pendUI=false;
+
+/* --- motion blur direccional horizontal --- */
+let _pendUI=false, _lastX=0, _lastT=0, _blurActual=0, _blurObjetivo=0, _blurRaf=null, _blurIdle=null;
+function setBlur(v){
+  if(!cintaActiva) return;
+  const g=$("fBlurXg"); if(!g) return;
+  _blurActual=v;
+  if(v<0.06){ cintaActiva.style.filter=""; cintaActiva.classList.remove("con-blur"); return; }
+  g.setAttribute("stdDeviation", v.toFixed(2)+" 0");
+  cintaActiva.style.filter="url(#fBlurX)";
+  cintaActiva.classList.add("con-blur");
+}
+function bucleBlur(){
+  _blurActual += (_blurObjetivo-_blurActual)*0.22;
+  if(Math.abs(_blurObjetivo-_blurActual)<0.06) _blurActual=_blurObjetivo;
+  setBlur(_blurActual);
+  if(_blurActual!==_blurObjetivo) _blurRaf=requestAnimationFrame(bucleBlur);
+  else _blurRaf=null;
+}
+function empujarBlur(velocidad){
+  if(!MOTION_BLUR || PREFIERE_MENOS) return;
+  _blurObjetivo = Math.min(MOTION_BLUR_MAX, velocidad*0.9);
+  if(!_blurRaf) _blurRaf=requestAnimationFrame(bucleBlur);
+  clearTimeout(_blurIdle);
+  _blurIdle=setTimeout(()=>{ _blurObjetivo=0; if(!_blurRaf) _blurRaf=requestAnimationFrame(bucleBlur); },140);
+}
 pista.addEventListener("scroll",()=>{
+  const now=performance.now(), x=pista.scrollLeft;
+  const dt=Math.max(1,now-_lastT); const dx=Math.abs(x-_lastX);
+  _lastT=now; _lastX=x;
+  empujarBlur(dx/dt);
   if(_pendUI) return;
   _pendUI=true;
   requestAnimationFrame(()=>{ _pendUI=false; actualizarUI(); });
@@ -1097,18 +1356,29 @@ window.addEventListener("resize",actualizarUI);
    ============================================================ */
 pista.addEventListener("click",e=>{
   if(huboDrag) return;
+
+  const btnE=e.target.closest(".btn-editar");
+  if(btnE){
+    e.stopPropagation();
+    const tar=btnE.closest(".tarjeta");
+    editarFila(tar.dataset.epoca, +tar.dataset.idx);
+    return;
+  }
+
   const btn=e.target.closest(".btn-borrar");
   if(btn){
     e.stopPropagation();
     const tar=btn.closest(".tarjeta");
     const epoca=tar.dataset.epoca||"";
+    const idx=+tar.dataset.idx;
     const nombre=tar.querySelector(".nombre").textContent;
     if(!confirm('¿Eliminar "'+nombre+'" de '+(epoca||"—")+"?")) return;
     const ep=epocaDe(epoca);
-    if(ep) ep.filas=ep.filas.filter(f=>f.nombre!==nombre);
+    if(ep && ep.filas[idx]!==undefined) ep.filas.splice(idx,1);
     cambio(); renderizar();
     return;
   }
+
   const mar=e.target.closest(".marcador-siglo");
   if(mar){
     const anio=parseInt(mar.dataset.anio,10);
@@ -1116,6 +1386,7 @@ pista.addEventListener("click",e=>{
     scrollA(obj);
     return;
   }
+
   const cab=e.target.closest(".tarjeta-cabecera");
   if(cab){
     const t=cab.parentElement;
@@ -1126,25 +1397,28 @@ pista.addEventListener("click",e=>{
 function scrollA(el){
   if(!el) return;
   const r=el.getBoundingClientRect(), rp=pista.getBoundingClientRect();
-  pista.scrollBy({left:r.left-rp.left-16, behavior:"smooth"});
+  pista.scrollBy({left:r.left-rp.left-16, behavior:PREFIERE_MENOS?"auto":"smooth"});
 }
-$("btnDer").addEventListener("click",()=>{ pista.scrollBy({left:pista.clientWidth*0.8,behavior:"smooth"}); });
-$("btnIzq").addEventListener("click",()=>{ pista.scrollBy({left:-pista.clientWidth*0.8,behavior:"smooth"}); });
+$("btnDer").addEventListener("click",()=>{ pista.scrollBy({left:pista.clientWidth*0.8,behavior:PREFIERE_MENOS?"auto":"smooth"}); });
+$("btnIzq").addEventListener("click",()=>{ pista.scrollBy({left:-pista.clientWidth*0.8,behavior:PREFIERE_MENOS?"auto":"smooth"}); });
 $("progresoContenedor").addEventListener("click",e=>{
   const r=e.currentTarget.getBoundingClientRect();
   const pct=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
-  pista.scrollTo({left:pct*(pista.scrollWidth-pista.clientWidth),behavior:"smooth"});
+  pista.scrollTo({left:pct*(pista.scrollWidth-pista.clientWidth),behavior:PREFIERE_MENOS?"auto":"smooth"});
 });
 document.addEventListener("keydown",e=>{
-  if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
-  if(e.key==="Escape"){ ["modalFondo","loteFondo","csvFondo"].forEach(id=>$(id).classList.remove("visible")); $("sugerencias").classList.remove("visible"); return; }
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){
+    if(e.key==="Escape" && document.activeElement===$("bBusqueda")){ $("bBusqueda").value=""; filtraLectura(); }
+    return;
+  }
+  if(e.key==="Escape"){ cerrarModal(); ["loteFondo","csvFondo","creditosFondo"].forEach(id=>$(id).classList.remove("visible")); $("sugerencias").classList.remove("visible"); return; }
   if(e.ctrlKey&&(e.key==="m"||e.key==="M")){ e.preventDefault(); abrirModal({}); return; }
-  if(e.key==="ArrowRight") pista.scrollBy({left:240,behavior:"smooth"});
-  if(e.key==="ArrowLeft")  pista.scrollBy({left:-240,behavior:"smooth"});
+  if(e.key==="ArrowRight") pista.scrollBy({left:240,behavior:PREFIERE_MENOS?"auto":"smooth"});
+  if(e.key==="ArrowLeft")  pista.scrollBy({left:-240,behavior:PREFIERE_MENOS?"auto":"smooth"});
 });
 
 /* ============================================================
-   IMPORTAR / EXPORTAR local (auxiliar)
+   IMPORTAR
    ============================================================ */
 function descargarTexto(contenido,nombre,mime){
   const a=document.createElement("a"), url=URL.createObjectURL(new Blob([contenido],{type:mime}));
@@ -1161,13 +1435,13 @@ $("inputArchivo").addEventListener("change",async e=>{
 });
 
 /* ============================================================
-   EXPORTAR LECTURA (HTML autónomo, sin botones)
+   EXPORTAR LECTURA
    ============================================================ */
 $("btnLectura").addEventListener("click",()=>{
   const doc=document.documentElement.cloneNode(true);
   const body=doc.querySelector("body");
   doc.querySelectorAll("script").forEach(s=>s.remove());
-  doc.querySelectorAll(".btn-tool,.buscador,.btn-borrar,.nav-btn,.modal-fondo,#inputArchivo").forEach(n=>n.remove());
+  doc.querySelectorAll(".btn-tool,.buscador,.btn-borrar,.btn-editar,.nav-btn,.modal-fondo,#inputArchivo,.acciones").forEach(n=>n.remove());
   if(!LECTURA_CON_FILTROS) doc.querySelectorAll(".filtros").forEach(n=>n.remove());
   body.setAttribute("data-modo","lectura");
   doc.querySelector("title").textContent="Línea de Tiempo de la Humanidad — solo lectura";
@@ -1176,39 +1450,95 @@ $("btnLectura").addEventListener("click",()=>{
   chip.className="chip"; chip.textContent="SOLO LECTURA · v"+VERSION+" · "+total+" obras · "+new Date().toLocaleDateString("es-ES");
   const hd=doc.querySelector(".header-derecha"); if(hd) hd.appendChild(chip);
 
+  /* panel de búsqueda propio de la versión de lectura */
+  const panel=doc.querySelector("#panelBusqueda");
+  if(panel){ panel.hidden=false; }
+
   const datos=[];
-  epocas.forEach(ep=>ep.filas.forEach(f=>{ const o={}; CAMPOS.forEach(c=>o[c.h]=String(campoDe(f,c.k,ep.subtitulo))); datos.push(o); }));
-  const sj=document.createElement("script"); sj.type="application/json"; sj.id="datos";
+  epocas.forEach(ep=>ep.filas.forEach(f=>{
+    const o={}; CAMPOS.forEach(c=>o[c.h]=String(campoDe(f,c.k,ep.subtitulo))); datos.push(o);
+  }));
+  const sj=doc.createElement("script"); sj.type="application/json"; sj.id="datos";
   sj.textContent=JSON.stringify(datos).replace(/</g,"\\u003c");
-  const sr=document.createElement("script"); sr.textContent=CODIGO_LECTURA;
+  const sr=doc.createElement("script"); sr.textContent=CODIGO_LECTURA;
   body.appendChild(sj); body.appendChild(sr);
+
+  /* tipografías en el clon */
+  const st=doc.createElement("style");
+  st.textContent = ":root{--f-ui:"+TIPOGRAFIA.ui+";--f-display:"+TIPOGRAFIA.display+";--f-mono:"+TIPOGRAFIA.mono+"}";
+  doc.head.appendChild(st);
 
   descargarTexto("<!DOCTYPE html>\n"+doc.outerHTML,"lectura-v"+VERSION+".html","text/html;charset=utf-8");
 });
 
+/* ============================================================
+   NUEVO-v0.8 · CÓDIGO DE LA VERSIÓN DE LECTURA
+   ============================================================ */
 const CODIGO_LECTURA = `
 (function(){
   var pista=document.getElementById('pista'); if(!pista) return;
   var huboDrag=false;
+  var PREF = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   function scrollA(el){ var r=el.getBoundingClientRect(), rp=pista.getBoundingClientRect();
-    pista.scrollBy({left:r.left-rp.left-16,behavior:'smooth'}); }
-  function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+    pista.scrollBy({left:r.left-rp.left-16,behavior:PREF?'auto':'smooth'}); }
   function conSigno(n){ return n<0 ? '-'+Math.abs(n) : '+'+n; }
+  function norm(s){ return String(s==null?'':s).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/\\s+/g,' ').trim().toUpperCase(); }
+
+  var cinta=document.querySelector('.cinta');
+
+  /* ---------- indicadores ---------- */
+  function primeraTarjetaVisible(){
+    var izq=pista.getBoundingClientRect().left+2, ts=pista.querySelectorAll('.tarjeta:not(.oculta)');
+    for(var i=0;i<ts.length;i++){ if(ts[i].getBoundingClientRect().right>izq) return ts[i]; }
+    return ts[0]||null;
+  }
+  function marcarEraActiva(){
+    var cont=document.getElementById('eras'); if(!cont) return;
+    var t=primeraTarjetaVisible(), epoca=t?t.getAttribute('data-epoca'):null;
+    var btns=cont.querySelectorAll('.era-btn');
+    for(var i=0;i<btns.length;i++){
+      var activa = norm(btns[i].getAttribute('data-epoca'))===norm(epoca);
+      btns[i].classList.toggle('activa',activa);
+    }
+  }
   function info(){
     var max=pista.scrollWidth-pista.clientWidth;
     var pr=document.getElementById('progreso'); if(pr) pr.style.width=(max>0?(pista.scrollLeft/max)*100:0)+'%';
     var ind=document.getElementById('indicador'); if(!ind) return;
-    var izq=pista.getBoundingClientRect().left+2, ts=pista.querySelectorAll('.tarjeta');
-    for(var i=0;i<ts.length;i++){ if(ts[i].getBoundingClientRect().right>izq){
-      var t=ts[i], a=t.getAttribute('data-anio'), b=t.getAttribute('data-aniofin');
+    var t=primeraTarjetaVisible();
+    if(t){
+      var a=t.getAttribute('data-anio'), b=t.getAttribute('data-aniofin'), ep=t.getAttribute('data-epoca');
       ind.innerHTML='🕰️ <span>'+(a===''?'Sin fecha':(a===b?conSigno(+a):conSigno(+a)+' – '+conSigno(+b)))+'</span>'
-        +(t.getAttribute('data-epoca')?' <span class="epoca-ind">· '+esc(t.getAttribute('data-epoca'))+'</span>':'');
-      return; } }
-    ind.textContent='—';
+        +(ep?' <span class="epoca-ind">· '+ep+'</span>':'');
+    } else ind.textContent='—';
+    marcarEraActiva();
   }
+
+  /* ---------- motion blur ---------- */
+  var lastX=0,lastT=0,actual=0,objetivo=0,raf=null,idle=null;
+  function setBlur(v){
+    if(!cinta) return;
+    var g=document.getElementById('fBlurXg'); if(!g) return;
+    actual=v;
+    if(v<0.06){ cinta.style.filter=''; return; }
+    g.setAttribute('stdDeviation', v.toFixed(2)+' 0');
+    cinta.style.filter='url(#fBlurX)';
+  }
+  function bucle(){ actual += (objetivo-actual)*0.22; if(Math.abs(objetivo-actual)<0.06) actual=objetivo;
+    setBlur(actual); if(actual!==objetivo) raf=requestAnimationFrame(bucle); else raf=null; }
+  function empujar(vel){ if(PREF) return; objetivo=Math.min(3, vel*0.9);
+    if(!raf) raf=requestAnimationFrame(bucle);
+    clearTimeout(idle); idle=setTimeout(function(){ objetivo=0; if(!raf) raf=requestAnimationFrame(bucle); },140); }
+
   var pend=false;
-  pista.addEventListener('scroll',function(){ if(pend) return; pend=true;
-    requestAnimationFrame(function(){ pend=false; info(); }); },{passive:true});
+  pista.addEventListener('scroll',function(){
+    var now=performance.now(), x=pista.scrollLeft, dt=Math.max(1,now-lastT), dx=Math.abs(x-lastX);
+    lastT=now; lastX=x; empujar(dx/dt);
+    if(pend) return; pend=true;
+    requestAnimationFrame(function(){ pend=false; info(); });
+  },{passive:true});
+
   pista.addEventListener('wheel',function(e){
     var h=Math.abs(e.deltaX)>Math.abs(e.deltaY);
     var f=e.deltaMode===1?18:(e.deltaMode===2?pista.clientWidth*0.6:1);
@@ -1220,13 +1550,15 @@ const CODIGO_LECTURA = `
     }
     e.preventDefault(); pista.scrollLeft+=d; huboDrag=false;
   },{passive:false});
+
   var activo=false,x0=0,s0=0;
-  pista.addEventListener('mousedown',function(e){ if(e.target.closest&&e.target.closest('a')) return;
+  pista.addEventListener('mousedown',function(e){ if(e.target.closest&&e.target.closest('a,button')) return;
     activo=true; huboDrag=false; x0=e.clientX; s0=pista.scrollLeft; pista.classList.add('arrastrando'); });
   window.addEventListener('mousemove',function(e){ if(!activo) return; var d=e.clientX-x0;
     if(Math.abs(d)>5) huboDrag=true; pista.scrollLeft=s0-d; });
   window.addEventListener('mouseup',function(){ if(!activo) return; activo=false;
     pista.classList.remove('arrastrando'); setTimeout(function(){huboDrag=false;},0); });
+
   pista.addEventListener('click',function(e){
     if(huboDrag) return;
     var cab=e.target.closest?e.target.closest('.tarjeta-cabecera'):null;
@@ -1238,38 +1570,159 @@ const CODIGO_LECTURA = `
         if(!isNaN(a)&&a>=anio){ scrollA(lista[i]); return; } }
       scrollA(m); }
   });
+
+  /* ---------- filtros tipo ---------- */
   var filtros=document.getElementById('filtros');
   if(filtros) filtros.addEventListener('click',function(e){
     var b=e.target.closest?e.target.closest('button[data-filtro]'):null; if(!b) return;
     var btns=filtros.querySelectorAll('button');
     for(var i=0;i<btns.length;i++) btns[i].classList.remove('activo');
     b.classList.add('activo');
-    var f=b.getAttribute('data-filtro'), ts=pista.querySelectorAll('.tarjeta');
-    for(var j=0;j<ts.length;j++){ var ok=(f==='todos'||ts[j].classList.contains(f));
-      if(ok) ts[j].classList.remove('oculta'); else ts[j].classList.add('oculta'); }
-    pista.scrollLeft=0; info();
+    filtraLectura();
   });
+
+  /* ---------- NUEVO-v0.8 · buscador de lectura ---------- */
+  var bBusqueda=document.getElementById('bBusqueda'),
+      bEra=document.getElementById('bEra'),
+      bTipo=document.getElementById('bTipo'),
+      bInfo=document.getElementById('bInfo'),
+      bLimpiar=document.getElementById('bLimpiar');
+
+  function filtroTipoActual(){
+    if(!filtros) return 'todos';
+    var a=filtros.querySelector('button.activo');
+    return a?a.getAttribute('data-filtro'):'todos';
+  }
+  function parseaToken(tok){
+    var m=tok.match(/^([a-záéíóúñ]+):(.*)$/i);
+    if(!m) return {campo:null, valor:tok.toLowerCase()};
+    var campo=m[1].toLowerCase(), valor=m[2].trim().toLowerCase();
+    var mapa={director:'director',dir:'director',era:'epoca',epoca:'epoca',tema:'tema',
+              año:'anio',anio:'anio',year:'anio',tipo:'tipo',imdb:'imdbid'};
+    var c=mapa[campo]||campo;
+    return {campo:['director','epoca','tema','anio','tipo','imdbid'].indexOf(c)>=0?c:null, valor:valor, crudo:tok};
+  }
+  function coincideAnio(textos, valor){
+    if(!valor) return true;
+    var r=valor.match(/(-?\\d{1,4})\\s*[-–]\\s*(-?\\d{1,4})/);
+    if(r){ var a=parseInt(r[1],10), b=parseInt(r[2],10); if(a>b){var x=a;a=b;b=x;}
+      return textos.anio>=a && textos.anio<=b; }
+    var y=parseInt(valor,10);
+    if(!isNaN(y)){ return textos.anio===y; }
+    return true;
+  }
+  window.filtraLectura=function(){
+    var q=(bBusqueda?bBusqueda.value:'').trim().toLowerCase();
+    var eraSel=bEra?bEra.value:'', tipoSel=bTipo?bTipo.value:'', tipoFiltro=filtroTipoActual();
+    var tokens=q?q.split(/\\s+/).filter(Boolean).map(parseaToken):[];
+    var tarjetas=pista.querySelectorAll('.tarjeta'), visibles=0;
+    for(var i=0;i<tarjetas.length;i++){
+      var t=tarjetas[i];
+      var epoca=norm(t.getAttribute('data-epoca'));
+      var nombre=norm(t.getAttribute('data-nombre'));
+      var director=norm(t.getAttribute('data-director'));
+      var tema=norm(t.getAttribute('data-tema'));
+      var anioTxt=norm(t.getAttribute('data-anio-estreno'));
+      var periodoTxt=norm(t.getAttribute('data-periodo'));
+      var cuerpo=norm(t.textContent||'');
+      var anio=parseInt((anioTxt.match(/-?\\d{1,4}/)||[''])[0],10); if(isNaN(anio)) anio=-99999;
+
+      var okTipo = (tipoFiltro==='todos') || t.classList.contains(tipoFiltro);
+      if(okTipo && tipoSel && tipoSel!=='todos') okTipo = t.classList.contains(tipoSel);
+      var okEra = !eraSel || norm(eraSel)===epoca;
+
+      var okTexto=true;
+      if(okTexto && tokens.length){
+        for(var j=0;j<tokens.length;j++){
+          var tk=tokens[j], v=tk.valor, ok=false;
+          if(tk.campo==='director') ok = director.indexOf(v)>=0;
+          else if(tk.campo==='epoca') ok = epoca.indexOf(v)>=0;
+          else if(tk.campo==='tema') ok = tema.indexOf(v)>=0 || cuerpo.indexOf(v)>=0;
+          else if(tk.campo==='anio') ok = coincideAnio({anio:anio}, v);
+          else if(tk.campo==='tipo') ok = (v.indexOf('doc')>=0 && t.classList.contains('doc')) || (v.indexOf('pel')>=0 && t.classList.contains('fic'));
+          else if(tk.campo==='imdbid') ok = cuerpo.indexOf(v)>=0;
+          else ok = (nombre.indexOf(v)>=0 || director.indexOf(v)>=0 || tema.indexOf(v)>=0
+                     || anioTxt.indexOf(v)>=0 || periodoTxt.indexOf(v)>=0 || cuerpo.indexOf(v)>=0);
+          if(!ok){ okTexto=false; break; }
+        }
+      }
+      var mostrar = okTipo && okEra && okTexto;
+      t.classList.toggle('oculta', !mostrar);
+      if(mostrar) visibles++;
+    }
+    if(bInfo) bInfo.textContent = visibles+' de '+tarjetas.length+' obras';
+    pista.scrollLeft=0; info();
+  };
+
+  /* poblar selector de eras del buscador */
+  if(bEra){
+    var vistas={};
+    var ts=pista.querySelectorAll('.tarjeta');
+    for(var i=0;i<ts.length;i++){
+      var e=ts[i].getAttribute('data-epoca'); if(e && !norm(e) in vistas){ vistas[norm(e)]=1;
+        var o=document.createElement('option'); o.value=e; o.textContent=e; bEra.appendChild(o); }
+    }
+  }
+  if(bBusqueda) bBusqueda.addEventListener('input',function(){ filtraLectura(); });
+  if(bEra) bEra.addEventListener('change',function(){ filtraLectura(); });
+  if(bTipo) bTipo.addEventListener('change',function(){ filtraLectura(); });
+  if(bLimpiar) bLimpiar.addEventListener('click',function(){
+    if(bBusqueda) bBusqueda.value=''; if(bEra) bEra.value=''; if(bTipo) bTipo.value='todos';
+    filtraLectura();
+  });
+
+  /* ---------- navegación por eras ---------- */
+  var eras=document.getElementById('eras');
+  if(eras) eras.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.era-btn'):null; if(!b) return;
+    var objetivo=norm(b.getAttribute('data-epoca'));
+    var lista=pista.querySelectorAll('.tarjeta:not(.oculta)');
+    for(var i=0;i<lista.length;i++){ if(norm(lista[i].getAttribute('data-epoca'))===objetivo){ scrollA(lista[i]); return; } }
+  });
+
   document.addEventListener('keydown',function(e){
-    if(e.key==='ArrowRight') pista.scrollBy({left:240,behavior:'smooth'});
-    if(e.key==='ArrowLeft')  pista.scrollBy({left:-240,behavior:'smooth'});
+    if(e.key==='ArrowRight') pista.scrollBy({left:240,behavior:PREF?'auto':'smooth'});
+    if(e.key==='ArrowLeft')  pista.scrollBy({left:-240,behavior:PREF?'auto':'smooth'});
   });
   window.addEventListener('resize',info);
-  info();
+  filtraLectura();
 })();
 `;
 
 /* ============================================================
    ARRANQUE
    ============================================================ */
-function cambio(){ guardarLocal(); marcarCambioNube(); }
-
-/* FIX-4: sendBeacon NO sirve para un PUT con cabecera Authorization; se usa
-   visibilitychange + pagehide, cuando el documento todavía está vivo. */
+function cambio(rapido){
+  guardarLocal();
+  if(rapido && tokenGH()){
+    clearTimeout(timerNube);
+    timerNube = setTimeout(escribirNube, 900);
+  } else {
+    marcarCambioNube();
+  }
+}
 function volcarAlCerrar(){ if(sucioNube && tokenGH()) escribirNube(); }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") volcarAlCerrar(); });
 window.addEventListener("pagehide", volcarAlCerrar);
 
+/* NUEVO-v0.8 · aplicar tipografías y webfont opcional -------- */
+function aplicarTipografia(){
+  const r=document.documentElement.style;
+  r.setProperty("--f-ui", TIPOGRAFIA.ui);
+  r.setProperty("--f-display", TIPOGRAFIA.display);
+  r.setProperty("--f-mono", TIPOGRAFIA.mono);
+  if(TIPOGRAFIA.webfont){
+    const l=document.createElement("link");
+    l.rel="stylesheet";
+    l.href="https://fonts.googleapis.com/css2?family="+encodeURIComponent(TIPOGRAFIA.webfont).replace(/%20/g,"+")+"&display=swap";
+    document.head.appendChild(l);
+  }
+}
+
 (async function iniciar(){
+  aplicarTipografia();
+  $("loteNColumnas").textContent = CAMPOS.length;
+  $("csvNColumnas").textContent  = CAMPOS.length;
   poblarSelectEpocas($("mEpoca"));
   poblarSelectEpocas($("loteEpoca"));
   cargarLocal();
@@ -1285,4 +1738,3 @@ window.addEventListener("pagehide", volcarAlCerrar);
 </script>
 </body>
 </html>
-

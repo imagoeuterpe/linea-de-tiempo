@@ -267,23 +267,23 @@ const OMDB_TTL_MS       = 30*24*3600*1000; // FIX-PERF: caché local de OMDb (30
    (las 13 primeras conservan su posición exacta; la 14ª se añade al final)
    ============================================================ */
 const CAMPOS = [
-  {k:"epoca",          h:"ÉPOCA"},
-  {k:"nombre",         h:"nombre"},
-  {k:"imdb",           h:"PUNTUACIÓN EN IMDb"},
-  {k:"anioEstreno",    h:"año de estreno"},
-  {k:"duracion",       h:"duración"},
-  {k:"director",       h:"Director"},
-  {k:"periodo",        h:"Periodo retratado"},
-  {k:"rigor",          h:"Rigor Histórico"},
-  {k:"link",           h:"Link"},
-  {k:"sinopsis",       h:"sinopsis"},
-  {k:"imdbID",         h:"imdbID"},
-  {k:"tipo",           h:"TIPO"},
-  {k:"nota",           h:"NOTA"},
-  {k:"periodoOriginal", h:"PERIODO_ORIGINAL"}   // FIX-14
-  {k:"poster", h:"PÓSTER" },
-
+  {k:"epoca",           h:"ÉPOCA"},
+  {k:"nombre",          h:"nombre"},
+  {k:"imdb",            h:"PUNTUACIÓN EN IMDb"},
+  {k:"anioEstreno",     h:"año de estreno"},
+  {k:"duracion",        h:"duración"},
+  {k:"director",        h:"Director"},
+  {k:"periodo",         h:"Periodo retratado"},
+  {k:"rigor",           h:"Rigor Histórico"},
+  {k:"link",            h:"Link"},
+  {k:"sinopsis",        h:"sinopsis"},
+  {k:"imdbID",          h:"imdbID"},
+  {k:"tipo",            h:"TIPO"},
+  {k:"nota",            h:"NOTA"},
+  {k:"periodoOriginal", h:"PERIODO_ORIGINAL"},
+  {k:"poster",          h:"PÓSTER"}
 ];
+
 const CABECERA = CAMPOS.map(c=>c.h);
 const DELIM = ";";
 const TIPO_CSV = { fic:"Película", doc:"Documental" };
@@ -663,16 +663,22 @@ async function omdbJSON(params){
   }catch(e){ return null; }
 }
 function aplicarOMDbAFila(f,j){
-  if(!j) return false;
-  f.imdbID = j.imdbID || f.imdbID;
-  if(!f.nombre && j.Title) f.nombre=j.Title;
-  if((!f.imdb||f.imdb==="N/D") && j.imdbRating && j.imdbRating!=="N/A") f.imdb=j.imdbRating;
-  if(!f.anioEstreno && j.Year) f.anioEstreno=j.Year;
-  if((!f.duracion||f.duracion==="N/A") && j.Runtime && j.Runtime!=="N/A") f.duracion=j.Runtime;
-  if(!f.director && j.Director && j.Director!=="N/A") f.director=j.Director;
-  if(!f.sinopsis && j.Plot && j.Plot!=="N/A") f.sinopsis=j.Plot;
-  if(!f.poster && j.Poster && j.Poster!=="N/A") f.poster=j.Poster;
-  return true;
+  // FIX: OMDb devuelve "N/A" en lugar de vacío; hay que tratarlo como vacío
+  const na = v => {
+    const s = String(v == null ? "" : v).trim();
+    return (!s || /^n\/?a$/i.test(s)) ? "" : s;
+  };
+
+  f.imdbID = na(j?.imdbID) || f.imdbID;
+  if(!f.nombre && na(j?.Title)) f.nombre = na(j?.Title);
+  if(!na(f.imdb) && na(j?.imdbRating)) f.imdb = na(j?.imdbRating);
+  if(!na(f.anioEstreno) && na(j?.Year)) f.anioEstreno = na(j?.Year);
+  if(!na(f.duracion) && na(j?.Runtime)) f.duracion = na(j?.Runtime);
+  if(!na(f.director) && na(j?.Director)) f.director = na(j?.Director);
+  if(!na(f.sinopsis) && na(j?.Plot)) f.sinopsis = na(j?.Plot);
+  if(!na(f.poster) && na(j?.Poster)) f.poster = na(j?.Poster);
+
+  return !!(j && j.imdbID);
 }
 async function autocompletarOMDb(){
   let hechos = 0;
@@ -695,8 +701,6 @@ async function autocompletarOMDb(){
   }
   if(hechos){ volcarCacheOMDb(); guardarLocal(); renderizar(); marcarCambioNube(); }
 }
-
-/* Resuelve el imdbID buscando por título. Devuelve el id o null. */
 const __sinID = new Set();
 function claveUnica(f){ return normKey(f.nombre) + "|" + (f.anioEstreno || ""); }
 

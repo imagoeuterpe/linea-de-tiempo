@@ -3,14 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎞️</text></svg>">
 <meta name="theme-color" content="#0b0e1a">
 <meta name="color-scheme" content="dark">
-<title>Línea de Tiempo de la Humanidad</title>
+<title>LÍNEA DE TIEMPO AUDIOVISUAL DE LA HISTORIA</title>
 
-<!-- NUEVO-v0.8 · TIPOGRAFÍA: si pones una webfont de Google en CONFIG.TIPOGRAFIA.webfont
-     (p. ej. "Cormorant+Garamond:wght@500;700"), el <link> se inyecta solo al arrancar.
-     Déjalo vacío para usar la pila del sistema. -->
+<!-- TIPOGRAFÍA (opción 8 · Google Fonts) · se completa solas desde TIPOGRAFIA -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <style>
@@ -18,9 +17,9 @@
   --bg:#0b0e1a; --panel:#141a2e; --panel2:#1a1f35; --linea:rgba(255,255,255,.12);
   --verde:#06d6a0; --ambar:#ffd166; --azul:#118ab2; --rojo:#ef476f; --gris:#8a93ab;
 
-  /* NUEVO-v0.8 · tipografías (se sobreescriben desde CONFIG.TIPOGRAFIA) */
+  /* pilas tipográficas · se sobreescriben desde TIPOGRAFIA al arrancar */
   --f-ui: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --f-display: Georgia,"Palatino Linotype","Book Antiqua","Times New Roman",serif;
+  --f-display: "Cormorant Garamond",Georgia,"Palatino Linotype","Book Antiqua","Times New Roman",serif;
   --f-mono: ui-monospace,"Cascadia Code",Consolas,"Liberation Mono",monospace;
 
   --era-h:92px;
@@ -30,7 +29,7 @@ html,body{height:100%}
 body{font-family:var(--f-ui);background:var(--bg);color:#fff;overflow:hidden;display:flex;flex-direction:column}
 
 header{padding:10px 18px;background:rgba(10,12,25,.95);border-bottom:1px solid var(--linea);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;z-index:10}
-header h1{font-family:var(--f-display);font-size:1.3rem;letter-spacing:.5px;background:linear-gradient(90deg,var(--ambar),var(--verde),var(--azul));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+header h1{font-family:var(--f-display);font-size:1.45rem;letter-spacing:.5px;background:linear-gradient(90deg,var(--ambar),var(--verde),var(--azul));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .header-derecha{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .filtros{display:flex;gap:6px;flex-wrap:wrap}
 .filtros button,.btn-tool{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;padding:7px 13px;border-radius:20px;cursor:pointer;font-size:.8rem;transition:all .25s;font-family:inherit}
@@ -38,6 +37,7 @@ header h1{font-family:var(--f-display);font-size:1.3rem;letter-spacing:.5px;back
 .filtros button.activo{background:var(--verde);color:var(--bg);font-weight:700;border-color:var(--verde)}
 .btn-tool.ok{border-color:var(--verde);color:var(--verde)}
 .btn-tool.mal{border-color:var(--rojo);color:var(--rojo)}
+.btn-tool.mail{border-color:rgba(255,209,102,.6);color:var(--ambar)}
 #estado{font-size:.72rem;color:var(--gris);white-space:nowrap}
 #inputArchivo{display:none}
 
@@ -55,7 +55,7 @@ header h1{font-family:var(--f-display);font-size:1.3rem;letter-spacing:.5px;back
 .sugerencia .det{font-size:.75rem;color:var(--gris)}
 .sugerencias .mensaje{padding:12px;font-size:.8rem;color:var(--gris);text-align:center}
 
-/* NUEVO-v0.8 · PANEL DE BÚSQUEDA (sólo visible en lectura.html) */
+/* PANEL DE BÚSQUEDA (sólo lectura) */
 .panel-busqueda{display:none;gap:8px;align-items:center;flex-wrap:wrap;width:100%;padding-top:6px}
 body[data-modo="lectura"] .panel-busqueda{display:flex}
 .panel-busqueda input{flex:1;min-width:220px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff;padding:8px 14px;border-radius:20px;font-size:.85rem;outline:none;font-family:inherit}
@@ -86,7 +86,7 @@ body[data-modo="lectura"] .panel-busqueda{display:flex}
 .aviso-campos{font-size:.72rem;color:var(--gris);margin-top:4px;line-height:1.5}
 .aviso-campos b{color:var(--ambar)}
 #reporte{white-space:pre-wrap;font-family:var(--f-mono);font-size:.72rem;color:#c8d0e4;background:rgba(0,0,0,.35);border-radius:8px;padding:10px;max-height:55vh;overflow:auto}
-#creditosTexto{white-space:pre-wrap;font-family:var(--f-ui);font-size:.86rem;color:#c8d0e4;line-height:1.6;max-height:60vh;overflow:auto}
+.txt-remoto{white-space:pre-wrap;font-family:var(--f-mono);font-size:.78rem;color:#c8d0e4;line-height:1.6;background:rgba(0,0,0,.35);border-radius:8px;padding:12px;max-height:60vh;overflow:auto}
 #mNuevaEpoca{margin-top:6px;display:none}
 #mTema{width:100%}
 
@@ -101,19 +101,18 @@ main.pista{flex:1;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hi
 .vacio{padding:40px;color:var(--gris);font-size:.9rem;align-self:center}
 .chip{display:inline-block;margin:5px 0 0 5px;font-size:.6rem;padding:2px 8px;border-radius:6px;background:rgba(17,138,178,.25);border:1px solid rgba(17,138,178,.5)}
 
-/* NUEVO-v0.8 · BARRA DE ERAS (navegable, con imagen ilustrativa) */
-.eras{display:flex;gap:8px;padding:8px 18px;overflow-x:auto;overflow-y:hidden;background:rgba(10,12,25,.9);border-bottom:1px solid var(--linea);scrollbar-width:none}
-.eras::-webkit-scrollbar{display:none}
-.era-btn{position:relative;overflow:hidden;flex-shrink:0;min-width:130px;max-width:210px;border:1px solid var(--era-color,#888);border-radius:10px;padding:8px 12px;cursor:pointer;color:#fff;background:rgba(0,0,0,.55);font-family:inherit;text-align:left;transition:transform .2s,box-shadow .2s}
-.era-btn:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.5)}
-.era-btn.activa{box-shadow:0 0 0 2px var(--era-color) inset,0 6px 18px rgba(0,0,0,.4)}
-.era-btn .era-bg{position:absolute;inset:0;background-image:var(--era-img,none);background-size:cover;background-position:center;opacity:.22;transition:opacity .3s}
-.era-btn:hover .era-bg,.era-btn.activa .era-bg{opacity:.45}
-.era-btn .era-txt{position:relative;display:block;font-family:var(--f-display);font-size:.92rem;font-weight:700;text-shadow:0 2px 8px #000}
-.era-btn .era-meta{position:relative;display:block;font-size:.66rem;color:var(--gris);margin-top:2px}
-.era-btn .era-n{position:relative;display:inline-block;margin-top:4px;font-size:.62rem;padding:1px 7px;border-radius:6px;background:rgba(0,0,0,.6);border:1px solid var(--era-color,#888)}
+/* REGLA DE ERAS · barra inferior (orientativa) */
+.era-ruler{display:flex;gap:4px;width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:2px 0;min-height:30px}
+.era-ruler::-webkit-scrollbar{display:none}
+.era-seg{position:relative;overflow:hidden;flex:1 1 120px;min-width:78px;height:26px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:#fff;background:rgba(255,255,255,.05);border:1px solid var(--era-color,#888);border-radius:8px;font-family:inherit;padding:0 10px;transition:background .2s,box-shadow .2s}
+.era-seg:hover{background:rgba(255,255,255,.16)}
+.era-seg.activa{box-shadow:0 0 0 2px var(--era-color,#888) inset,0 0 14px -4px var(--era-color,#888)}
+.era-seg .era-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.16;transition:opacity .3s}
+.era-seg:hover .era-bg,.era-seg.activa .era-bg{opacity:.34}
+.era-seg .era-txt{position:relative;font-family:var(--f-display);font-size:.9rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 6px #000}
+.era-seg .era-n{position:relative;font-family:var(--f-mono);font-size:.62rem;color:var(--gris);flex-shrink:0}
 
-/* NUEVO-v0.8 · motion blur */
+/* motion blur */
 .svg-filtros{position:absolute;width:0;height:0;overflow:hidden}
 .cinta.con-blur{will-change:filter}
 
@@ -126,10 +125,8 @@ main.pista{flex:1;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hi
 .tarjeta-cabecera{position:relative;z-index:2;display:flex;flex-direction:column;padding:12px;cursor:pointer;user-select:none;flex:1}
 .tarjeta-cabecera:hover{background:rgba(255,255,255,.08)}
 .tarjeta:not(.abierta) .tarjeta-cabecera{background:linear-gradient(180deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.45) 32%,rgba(0,0,0,0) 60%,rgba(0,0,0,.85) 100%)}
-.tarjeta:not(.abierta) .tarjeta-titulos{background:none;padding:0;margin:0;border-bottom:none}
-.tarjeta.abierta .tarjeta-titulos{background:none;padding:0;margin:0;border-bottom:none}
 .tarjeta-titulos{position:relative;z-index:3;flex:1;min-width:0}
-.tarjeta-titulos .nombre{font-family:var(--f-display);color:#fff;font-weight:700;font-size:1.02rem;line-height:1.25;text-shadow:0 2px 10px rgba(0,0,0,1)}
+.tarjeta-titulos .nombre{font-family:var(--f-display);color:#fff;font-weight:700;font-size:1.16rem;line-height:1.2;text-shadow:0 2px 10px rgba(0,0,0,1)}
 .tarjeta.abierta .tarjeta-titulos .nombre{text-shadow:none}
 .tarjeta-titulos .anio{font-family:var(--f-mono);color:var(--ambar);font-size:.76rem;text-shadow:0 2px 8px rgba(0,0,0,1);font-variant-numeric:tabular-nums}
 .tarjeta.abierta .tarjeta-titulos .anio{text-shadow:none}
@@ -166,25 +163,24 @@ main.pista{flex:1;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hi
 .rigor-dots .llena{color:var(--ambar)}
 .rigor-dots .vacia{color:rgba(255,255,255,.15)}
 .rigor-texto{font-size:.72rem;color:var(--gris)}
-.tarjeta:not(.abierta) .tarjeta-cabecera{background:linear-gradient(180deg,rgba(0,0,0,.35) 20%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%)}
 
-/* NAVEGACIÓN */
-.barra-navegacion{padding:12px 26px 16px;background:rgba(10,12,25,.95);border-top:1px solid var(--linea);display:flex;align-items:center;gap:14px}
+/* NAVEGACIÓN INFERIOR */
+.barra-navegacion{padding:10px 18px 12px;background:rgba(10,12,25,.95);border-top:1px solid var(--linea);display:flex;flex-direction:column;gap:8px}
+.nav-fila{display:flex;align-items:center;gap:14px;width:100%}
 .nav-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;width:42px;height:42px;border-radius:50%;font-size:1.2rem;cursor:pointer;flex-shrink:0;transition:all .3s}
 .nav-btn:hover{background:var(--verde);color:var(--bg)}
 .progreso-contenedor{flex:1;height:6px;background:rgba(255,255,255,.1);border-radius:3px;cursor:pointer}
 .progreso{height:100%;width:0%;background:linear-gradient(90deg,var(--ambar),var(--verde));border-radius:3px}
 .indicador{font-family:var(--f-mono);font-size:.85rem;color:var(--ambar);font-weight:700;min-width:290px;text-align:right;font-variant-numeric:tabular-nums;line-height:1.25}
 .indicador .epoca-ind{color:var(--gris);font-weight:600}
-body[data-modo="lectura"] .nav-btn{display:none}
 @media (prefers-reduced-motion:reduce){
-  .tarjeta,.era-btn{transition:none}
+  .tarjeta,.era-seg{transition:none}
 }
 </style>
 </head>
 <body>
 
-<!-- NUEVO-v0.8 · filtro SVG para el motion blur direccional -->
+<!-- filtro SVG para el motion blur direccional -->
 <svg class="svg-filtros" aria-hidden="true" focusable="false">
   <filter id="fBlurX" x="-5%" y="0%" width="110%" height="100%" color-interpolation-filters="sRGB">
     <feGaussianBlur id="fBlurXg" stdDeviation="0 0"/>
@@ -192,7 +188,7 @@ body[data-modo="lectura"] .nav-btn{display:none}
 </svg>
 
 <header>
-  <h1>🌍 Línea de Tiempo de la Humanidad</h1>
+  <h1>🎞️ LÍNEA DE TIEMPO AUDIOVISUAL DE LA HISTORIA</h1>
   <div class="header-derecha">
     <div class="buscador">
       <input type="text" id="inputBusqueda" placeholder="🔍 Buscar en IMDb…" autocomplete="off">
@@ -210,14 +206,17 @@ body[data-modo="lectura"] .nav-btn{display:none}
     <button class="btn-tool" id="btnSincronizar" title="Bajar la lista de GitHub">☁️ Bajar</button>
     <button class="btn-tool" id="btnSubir" title="Subir la lista a GitHub">⬆️ Subir</button>
     <button class="btn-tool" id="btnToken" title="Guardar token de GitHub">🔑 Token</button>
-    <button class="btn-tool" id="btnCreditos" title="Ver créditos">📜 Créditos</button>
-    <button class="btn-tool" id="btnLectura" title="HTML autónomo de solo lectura">🧾 Exportar lectura</button>
     <button class="btn-tool" id="btnImportar" title="Cargar CSV desde archivo(s)">⬆️ Importar</button>
     <input type="file" id="inputArchivo" accept=".csv,.txt" multiple>
+    <!-- Botones que también existen en la versión de lectura -->
+    <button class="btn-tool mail" id="btnSugerir" title="Sugerir una película por correo">💡 Sugerir película</button>
+    <button class="btn-tool mail" id="btnDMCA" title="Aviso DMCA">⚖️ DMCA</button>
+    <button class="btn-tool mail" id="btnCreditos" title="Ver créditos">📜 Créditos</button>
+    <button class="btn-tool" id="btnLectura" title="HTML autónomo de solo lectura">🧾 Exportar lectura</button>
     <span id="estado">☁️ sin configurar</span>
   </div>
 
-  <!-- NUEVO-v0.8 · buscador de lectura (se rellena sólo en lectura.html) -->
+  <!-- buscador de lectura (sólo se muestra en lectura.html) -->
   <div class="panel-busqueda" id="panelBusqueda" hidden>
     <input type="text" id="bBusqueda" placeholder="🔎 Buscar: texto libre, 1942, 1800-1900, director:X, era:X, tema:X, tipo:doc…" autocomplete="off">
     <select id="bEra"><option value="">Todas las eras</option></select>
@@ -227,10 +226,7 @@ body[data-modo="lectura"] .nav-btn{display:none}
   </div>
 </header>
 
-<!-- NUEVO-v0.8 · barra de eras -->
-<nav class="eras" id="eras" aria-label="Eras de la línea de tiempo"></nav>
-
-<!-- MODAL: obra (alta / edición) -->
+<!-- MODAL: obra -->
 <div class="modal-fondo" id="modalFondo">
   <div class="modal">
     <h3 id="modalTitulo">➕ Agregar obra</h3>
@@ -289,30 +285,25 @@ body[data-modo="lectura"] .nav-btn{display:none}
   </div>
 </div>
 
-<!-- NUEVO-v0.8 · MODAL: créditos -->
-<div class="modal-fondo" id="creditosFondo">
-  <div class="modal ancho">
-    <h3>📜 Créditos</h3>
-    <div class="aviso-campos">Fuente: <b id="creditosFuente">GitHub</b></div>
-    <div id="creditosTexto">Cargando…</div>
-    <div class="modal-botones"><button class="btn-cancelar" id="creditosCerrar">Cerrar</button></div>
-  </div>
-</div>
-
 <main class="pista" id="pista"></main>
 
 <div class="barra-navegacion">
-  <button class="nav-btn" id="btnIzq">‹</button>
-  <div class="progreso-contenedor" id="progresoContenedor"><div class="progreso" id="progreso"></div></div>
-  <button class="nav-btn" id="btnDer">›</button>
-  <div class="indicador" id="indicador">—</div>
+  <div class="nav-fila">
+    <button class="nav-btn" id="btnIzq" title="Retroceder (←)">‹</button>
+    <div class="progreso-contenedor" id="progresoContenedor"><div class="progreso" id="progreso"></div></div>
+    <button class="nav-btn" id="btnDer" title="Avanzar (→)">›</button>
+    <div class="indicador" id="indicador">—</div>
+  </div>
+  <!-- REGLA DE ERAS · sólo orientativa, dentro de la barra inferior -->
+  <div class="era-ruler" id="eraRuler" title="Eras de la línea de tiempo (orientativo · pulsa para saltar)" aria-label="Eras (orientativo)"></div>
 </div>
 
 <script>
 /* ============================================================
-   LÍNEA DE TIEMPO DE LA HUMANIDAD · v0.8
+   LÍNEA DE TIEMPO AUDIOVISUAL DE LA HISTORIA · v0.8.2
    ============================================================ */
-const VERSION = "0.8";
+const VERSION = "0.8.2";
+const TITULO_APP = "LÍNEA DE TIEMPO AUDIOVISUAL DE LA HISTORIA";
 
 /* ============================================================
    CONFIGURACIÓN — edita sólo este bloque
@@ -322,7 +313,8 @@ const GH = {
   repo  : "linea-de-tiempo",
   rama  : "main",
   ruta  : "listafinal.csv",
-  rutaCreditos : "creditos.txt",   // NUEVO-v0.8
+  rutaCreditos : "creditos.txt",
+  rutaDMCA     : "DCMA.txt",     // ← tal y como está en el repo (o cambio a DMCA.txt)
   autoMs: 45000
 };
 const OMDB_KEY = "3f6a2893";
@@ -332,49 +324,48 @@ const PROTEGER_CSV = true;
 const OMDB_TTL_MS = 30*24*3600*1000;
 const OPS_NUEVA_EPOCA = "__nueva__";
 
-/* NUEVO-v0.8 · TIPOGRAFÍAS -----------------------------------
-   Cambia libremente estas tres pilas. Si quieres una webfont de
-   Google, pon aquí el nombre de la familia con '+' y pesos:
-     webfont: "Cormorant+Garamond:wght@500;700"
-   y se inyectará el <link> automáticamente.
-------------------------------------------------------------------- */
+/* Correo de sugerencias de películas */
+const MAIL_SUGERENCIAS = "imagoeuterpe@gmail.com";
+/* Opcional: si rellenas esto, el formulario envía por POST además del mailto.
+   Ej. gratuito: "https://formsubmit.co/imagoeuterpe@gmail.com"               */
+const FORM_ENDPOINT = "";
+
+/* ------------------------------------------------------------
+   TIPOGRAFÍA · OPCIÓN 8 (Google Fonts, 100 % libre)
+   Para cambiar la fuente de展示 (títulos, nombres de película,
+   eras) cambia SOLO estas dos líneas:
+     google  → familias que se cargan (nombres con '+' y pesos)
+     display → pila CSS con la misma familia al principio
+   Alternativas intercambiables (todas libres, OFL):
+     "Cormorant+Garamond:ital,wght@0,500;0,700;1,500"   ← actual
+     "EB+Garamond:ital,wght@0,400;0,600;1,400"
+     "Playfair+Display:ital,wght@0,500;0,700;1,500"
+     "Marcellus"                       (sólo 400)
+     "Spectral:ital,wght@0,400;0,600;1,400"
+   Puedes combinar dos familias: ["Marcellus","Cormorant+Garamond:wght@700"]
+   ------------------------------------------------------------ */
 const TIPOGRAFIA = {
-  webfont : "",
-  ui      : 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',
-  display : 'Georgia,"Palatino Linotype","Book Antiqua","Times New Roman",serif',
-  mono    : 'ui-monospace,"Cascadia Code",Consolas,"Liberation Mono",monospace'
+  google: ["Cormorant+Garamond:ital,wght@0,500;0,700;1,500"],
+  display: '"Cormorant Garamond",Georgia,"Palatino Linotype","Book Antiqua","Times New Roman",serif',
+  ui   : 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',
+  mono : 'ui-monospace,"Cascadia Code",Consolas,"Liberation Mono",monospace',
+  avisarSiFalla: true            // si Google Fonts no responde, avisa y usa la pila de respaldo
 };
 
-/* NUEVO-v0.8 · IMÁGENES DE FONDO POR ERA -----------------------
-   PON AQUÍ LAS URL (http/https). La clave debe coincidir (sin
-   distinguir mayúsculas/acentos) con el nombre de la época.
-   Se usan SÓLO en la barra de la línea de tiempo.
-   Ejemplo:
-     "Edad Antigua": "https://…/roma.jpg",
-     "Guerras Mundiales": "https://…/ww2.jpg",
-------------------------------------------------------------------- */
+/* IMÁGENES DE FONDO POR ERA (sólo en la regla de la barra inferior) */
 const IMAGENES_ERA = {
-  // "Edad Antigua":"",
-  // "Edad Media":"",
-  // "Renacimiento":"",
-  // "Era Revolucionaria":"",
-  // "Guerras Mundiales":"",
-  // "Era Contemporánea":""
+  // "Edad Antigua":"https://…/roma.jpg",
 };
-const IMAGEN_ERA_DEFAULT = "";   // se usa si la era no tiene entrada
+const IMAGEN_ERA_DEFAULT = "";
 
-/* NUEVO-v0.8 · COLOR POR ERA (opcional) ------------------------
-   Si no lo defines, se genera un tono determinista por el nombre.
-------------------------------------------------------------------- */
+/* COLOR POR ERA (opcional) */
 const COLORES_ERA = {
   // "Edad Antigua":"#c9a227",
 };
 
-/* NUEVO-v0.8 · MOTION BLUR ----------------------------------
-   0 = desactivado. Se aplica sólo mientras hay scroll rápido.
-------------------------------------------------------------------- */
+/* MOTION BLUR */
 const MOTION_BLUR = true;
-const MOTION_BLUR_MAX = 3;       // px máximo de desenfoque horizontal
+const MOTION_BLUR_MAX = 3;
 
 /* ============================================================
    ESQUEMA CANÓNICO — 16 columnas, delimitador ";"
@@ -395,7 +386,7 @@ const CAMPOS = [
   {k:"nota",            h:"NOTA"},
   {k:"periodoOriginal", h:"PERIODO_ORIGINAL"},
   {k:"poster",          h:"PÓSTER"},
-  {k:"tema",            h:"TEMA"}          // NUEVO-v0.8
+  {k:"tema",            h:"TEMA"}
 ];
 
 const CABECERA = CAMPOS.map(c=>c.h);
@@ -418,7 +409,7 @@ const ALIAS = {
   nota:["NOTA","VALORACION","OPINION","NOTA DEL CRITICO","COMENTARIO"],
   periodoOriginal:["PERIODO ORIGINAL","PERIODO_RAW","PERIODO TEXTO ORIGINAL","PERIODO SIN PARSEAR","PERIODO ENTRADA"],
   poster:["POSTER","POSTER URL","IMAGEN","PORTADA","IMAGE"],
-  tema:["TEMA","TEMAS","MATERIA","CATEGORIA","CATEGORY","GENERO","GENRE","TAGS"]   // NUEVO-v0.8
+  tema:["TEMA","TEMAS","MATERIA","CATEGORIA","CATEGORY","GENERO","GENRE","TAGS"]
 };
 CAMPOS.forEach(c=>{ const a = ALIAS[c.k] || (ALIAS[c.k]=[]); if(!a.includes(c.h)) a.push(c.h); });
 const MAPA_ALIAS = (()=>{const m={};for(const k in ALIAS)ALIAS[k].forEach(a=>m[normKey(a)]=k);return m;})();
@@ -429,7 +420,7 @@ const MAPA_ALIAS = (()=>{const m={};for(const k in ALIAS)ALIAS[k].forEach(a=>m[n
 const $ = id => document.getElementById(id);
 function norm(s){ return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toUpperCase(); }
 function normKey(s){ return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]/gu,"").toUpperCase(); }
-function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]); }
 function escCssUrl(u){ return String(u==null?"":u).replace(/["\\]/g,"\\$&"); }
 const vacio = v => String(v==null?"":v).trim()==="";
 function safeURL(u){ u=String(u==null?"":u).trim(); return /^https?:\/\//i.test(u) ? u : ""; }
@@ -489,7 +480,7 @@ function decodificar(buf){
 async function leerTexto(file){ return decodificar(await file.arrayBuffer()); }
 
 /* ============================================================
-   FECHAS — formato astronómico
+   FECHAS
    ============================================================ */
 function romano2int(s){
   s = String(s||"").toUpperCase().replace(/[^IVXL]/g,"");
@@ -551,7 +542,7 @@ function etiquetaSiglo(anio){
 }
 
 /* ============================================================
-   ÉPOCAS dinámicas
+   ÉPOCAS
    ============================================================ */
 const EPOCAS_BASE = ["Edad Antigua","Edad Media","Renacimiento","Era Revolucionaria","Guerras Mundiales","Era Contemporánea"];
 let epocas = EPOCAS_BASE.map(s=>({subtitulo:s, filas:[]}));
@@ -564,13 +555,17 @@ function registrarEpoca(n){
   return ep;
 }
 
-/* NUEVO-v0.8 · color e imagen por era ------------------------- */
 function colorEra(nombre){
   if(COLORES_ERA[nombre]) return COLORES_ERA[nombre];
   const k = normKey(nombre||"");
   let h=0; for(let i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))>>>0;
   const hue = h % 360;
   return `hsl(${hue} 62% 58%)`;
+}
+function hueDeEra(nombre){
+  const k = normKey(nombre||"");
+  let h=0; for(let i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))>>>0;
+  return h % 360;
 }
 function imagenEra(nombre){
   const directa = IMAGENES_ERA[nombre];
@@ -580,15 +575,20 @@ function imagenEra(nombre){
   if(found) return safeURL(IMAGENES_ERA[found]);
   return safeURL(IMAGEN_ERA_DEFAULT);
 }
-function rangoDeEpoca(ep){
+function spanDeEpoca(ep){
   let ini=null, fin=null;
   ep.filas.forEach(f=>{
-    const r=parsePeriodo(f.periodo);
-    if(r){ if(ini===null||r.ini<ini) ini=r.ini; if(fin===null||r.fin>fin) fin=r.fin; }
-    else { const y=parseInt(String(f.anioEstreno||"").match(/\d{4}/),10); if(!isNaN(y)){ if(ini===null||y<ini) ini=y; if(fin===null||y>fin) fin=y; } }
+    const r = parsePeriodo(f.periodo);
+    if(r){ if(ini===null||r.ini<ini) ini=r.ini; if(fin===null||r.fin>fin) fin=r.fin; return; }
+    const y = parseInt(String(f.anioEstreno||"").match(/-?\d{1,4}/),10);
+    if(!isNaN(y)){ if(ini===null||y<ini) ini=y; if(fin===null||y>fin) fin=y; }
   });
-  if(ini===null) return "sin fecha";
-  return ini===fin ? conSigno(ini) : conSigno(ini)+" – "+conSigno(fin);
+  return ini===null ? null : {ini, fin};
+}
+function rangoDeEpoca(ep){
+  const s = spanDeEpoca(ep);
+  if(!s) return "sin fecha";
+  return s.ini===s.fin ? conSigno(s.ini) : conSigno(s.ini)+" – "+conSigno(s.fin);
 }
 
 /* ============================================================
@@ -676,6 +676,7 @@ const GH_API = "https://api.github.com";
 const urlRaw   = () => `https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.rama}/${GH.ruta}`;
 const urlPages = () => `https://${GH.owner}.github.io/${GH.repo}/${GH.ruta}`;
 const urlRawDoc = doc => `https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.rama}/${doc}`;
+const urlPagesDoc = doc => `https://${GH.owner}.github.io/${GH.repo}/${doc}`;
 const GH_ok = () => !!GH.owner && !!GH.repo;
 const tokenGH = () => localStorage.getItem(TOKEN_KEY) || "";
 function hdrs(json){
@@ -1074,23 +1075,112 @@ $("btnSincronizar").addEventListener("click",async()=>{
 $("btnSubir").addEventListener("click",escribirNube);
 
 /* ============================================================
-   NUEVO-v0.8 · CRÉDITOS (creditos.txt en GitHub)
+   OVERLAYS DINÁMICOS · créditos / DMCA / sugerir película
+   (se generan en caliente para que sobrevivan al exportar a lectura)
    ============================================================ */
-$("btnCreditos").addEventListener("click",async()=>{
-  $("creditosFondo").classList.add("visible");
-  $("creditosTexto").textContent = "Cargando…";
-  $("creditosFuente").textContent = GH.owner+"/"+GH.repo+" · "+GH.rutaCreditos;
-  try{
-    let r = await fetch(urlRawDoc(GH.rutaCreditos)+"?t="+Date.now(), {cache:"no-store"});
-    if(!r.ok) r = await fetch(`https://${GH.owner}.github.io/${GH.repo}/${GH.rutaCreditos}?t="+Date.now()`, {cache:"no-store"});
-    if(!r.ok) throw new Error("HTTP "+r.status);
-    $("creditosTexto").textContent = decodificar(await r.arrayBuffer());
-  }catch(e){
-    $("creditosTexto").textContent = "No se pudieron cargar los créditos ("+e.message+").\n\nCrea el fichero "+GH.rutaCreditos+" en el repositorio "+GH.owner+"/"+GH.repo+" (rama "+GH.rama+") y vuelve a intentarlo.";
+function overlay(id, inner){
+  let f = document.getElementById(id);
+  if(!f){
+    f = document.createElement("div");
+    f.className = "modal-fondo"; f.id = id;
+    document.body.appendChild(f);
+    f.addEventListener("click", e=>{ if(e.target===f) f.classList.remove("visible"); });
   }
-});
-$("creditosCerrar").addEventListener("click",()=>$("creditosFondo").classList.remove("visible"));
-$("creditosFondo").addEventListener("click",e=>{ if(e.target===$("creditosFondo")) $("creditosFondo").classList.remove("visible"); });
+  f.innerHTML = inner;
+  f.classList.add("visible");
+  return f;
+}
+function cerrarOverlay(id){ const f=document.getElementById(id); if(f) f.classList.remove("visible"); }
+
+async function cargarTextoRemoto(ruta){
+  const urls = [ urlRawDoc(ruta)+"?t="+Date.now(), urlPagesDoc(ruta)+"?t="+Date.now() ];
+  let lastErr = "sin conexión";
+  for(const u of urls){
+    try{
+      const r = await fetch(u,{cache:"no-store"});
+      if(r.ok) return decodificar(await r.arrayBuffer());
+      lastErr = "HTTP "+r.status;
+    }catch(e){ /* prueba la siguiente URL */ }
+  }
+  throw new Error(lastErr);
+}
+function mostrarTextoRemoto(titulo, ruta){
+  const f = overlay("ovlTexto",
+    '<div class="modal ancho"><h3>'+esc(titulo)+'</h3>'
+    +'<div class="aviso-campos">Fuente: <b>'+esc(GH.owner+"/"+GH.repo+"/"+GH.rama+"/"+ruta)+'</b></div>'
+    +'<div class="txt-remoto" id="txtRemoto">Cargando…</div>'
+    +'<div class="modal-botones"><button class="btn-cancelar" data-cerrar="ovlTexto">Cerrar</button></div></div>');
+  f.querySelector("[data-cerrar]").addEventListener("click",()=>f.classList.remove("visible"));
+  const caja = f.querySelector("#txtRemoto");
+  cargarTextoRemoto(ruta)
+    .then(t=>{ caja.textContent = t; })
+    .catch(e=>{ caja.textContent = "No se pudo cargar "+ruta+" ("+e.message+").\n\nRevisa que exista el fichero en el repositorio "+GH.owner+"/"+GH.repo+" (rama "+GH.rama+")."; });
+}
+
+const CAMPOS_SUGERIR = [
+  {k:"nombre",    l:"nombre de la obra *", req:true},
+  {k:"anio",      l:"año de estreno"},
+  {k:"tipo",      l:"tipo (Película / Documental)"},
+  {k:"director",  l:"director"},
+  {k:"epoca",     l:"época / periodo histórico"},
+  {k:"periodo",   l:"periodo retratado"},
+  {k:"rigor",     l:"rigor histórico (1–10)"},
+  {k:"link",      l:"enlace (IMDb / tráiler)"},
+  {k:"sinopsis",  l:"sinopsis", ta:true},
+  {k:"nota",      l:"nota / por qué merece la pena", ta:true}
+];
+function abrirSugerir(){
+  let h = '<div class="modal"><h3>💡 Sugerir película</h3>'
+    + '<div class="aviso-campos">Se preparará un correo a <b>'+esc(MAIL_SUGERENCIAS)+'</b> con tus datos. '
+    + 'Si tu cliente de correo no se abre, usa <b>📋 Copiar</b> y pégalo en un mensaje nuevo.</div>';
+  CAMPOS_SUGERIR.forEach(c=>{
+    h += '<label>'+esc(c.l)+'</label>';
+    h += c.ta ? '<textarea data-campo="'+c.k+'" rows="3"></textarea>'
+               : '<input type="text" data-campo="'+c.k+'">';
+  });
+  h += '<div class="modal-botones">'
+     + '<button class="btn-cancelar" data-cerrar="ovlSugerir">Cancelar</button>'
+     + '<button class="btn-sec" id="sugCopiar">📋 Copiar</button>'
+     + '<button class="btn-guardar" id="sugEnviar">✉️ Enviar correo</button></div></div>';
+
+  const f = overlay("ovlSugerir", h);
+  f.querySelector("[data-cerrar]").addEventListener("click",()=>f.classList.remove("visible"));
+
+  const valores = ()=>{
+    const o={};
+    f.querySelectorAll("[data-campo]").forEach(el=>{ o[el.getAttribute("data-campo")] = el.value.trim(); });
+    return o;
+  };
+  const cuerpo = ()=>{
+    const o = valores();
+    const lineas = CAMPOS_SUGERIR.map(c=>c.l.replace(" *","")+": "+(o[c.k]||"—"));
+    lineas.unshift("Sugerencia enviada desde: "+TITULO_APP);
+    lineas.push("","(Enviado el "+new Date().toLocaleString("es-ES")+")");
+    return lineas.join("\n");
+  };
+
+  f.querySelector("#sugCopiar").addEventListener("click", async()=>{
+    const txt = "Para: "+MAIL_SUGERENCIAS+"\nAsunto: Sugerencia de película: "+(valores().nombre||"(sin título)")+"\n\n"+cuerpo();
+    try{ await navigator.clipboard.writeText(txt); alert("Copiado al portapapeles."); }
+    catch(e){ prompt("Copia el texto y envíalo a "+MAIL_SUGERENCIAS, txt); }
+  });
+  f.querySelector("#sugEnviar").addEventListener("click",()=>{
+    const o = valores();
+    if(!o.nombre){ alert("El nombre de la obra es obligatorio."); f.querySelector('[data-campo="nombre"]').focus(); return; }
+
+    if(FORM_ENDPOINT){
+      fetch(FORM_ENDPOINT,{method:"POST",headers:{Accept:"application/json"},
+        body:JSON.stringify(Object.assign({ _subject:"Sugerencia de película: "+o.nombre, _template:"table" }, o))})
+        .then(()=>alert("Enviado. ¡Gracias!"))
+        .catch(()=>{});
+    }
+    const asunto = "Sugerencia de película: "+(o.nombre||"(sin título)");
+    location.href = "mailto:"+MAIL_SUGERENCIAS
+                  + "?subject=" + encodeURIComponent(asunto)
+                  + "&body="    + encodeURIComponent(cuerpo());
+    setTimeout(()=>f.classList.remove("visible"), 600);
+  });
+}
 
 /* ============================================================
    RENDER
@@ -1152,11 +1242,6 @@ function tarjetaHTML(f,epoca,idx){
       + rigorHTML(f.rigor) + nota + link
     + "</div></div></div></div>";
 }
-function hueDeEra(nombre){
-  const k = normKey(nombre||"");
-  let h=0; for(let i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))>>>0;
-  return h % 360;
-}
 let filtroActivo="todos";
 function ordenarCronologia(pares){
   return [...pares].sort((a,b)=>{
@@ -1170,44 +1255,51 @@ function ordenarCronologia(pares){
   });
 }
 
-/* NUEVO-v0.8 · barra de eras -------------------------------- */
+/* --- regla de eras (barra inferior, orientativa) --- */
 function renderizarEras(){
-  const cont=$("eras"); if(!cont) return;
-  const anterior = cont.scrollLeft;
-  cont.innerHTML="";
+  const cont = $("eraRuler"); if(!cont) return;
+  const sl = cont.scrollLeft;
+  cont.innerHTML = "";
   epocas.forEach(ep=>{
+    const s = spanDeEpoca(ep);
+    const anios = s ? Math.max(1, s.fin - s.ini + 1) : 1;
+    const peso = Math.max(0.45, Math.sqrt(anios)/8);       // ancho orientativo ∝ √años
     const img = imagenEra(ep.subtitulo);
-    const btn=document.createElement("button");
-    btn.className="era-btn";
-    btn.type="button";
-    btn.dataset.epoca=ep.subtitulo;
-    btn.title="Ir a "+ep.subtitulo;
-    btn.style.setProperty("--era-color", colorEra(ep.subtitulo));
-    btn.style.setProperty("--era-img", img ? `url("${escCssUrl(img)}")` : "none");
-    btn.innerHTML = '<span class="era-bg"></span><span class="era-txt">'+esc(ep.subtitulo)+'</span>'
-                  + '<span class="era-meta">'+esc(rangoDeEpoca(ep))+'</span>'
-                  + '<span class="era-n">'+ep.filas.length+' obras</span>';
-    cont.appendChild(btn);
+    const seg = document.createElement("button");
+    seg.type = "button";
+    seg.className = "era-seg";
+    seg.dataset.epoca = ep.subtitulo;
+    seg.title = ep.subtitulo+" · "+rangoDeEpoca(ep)+" · "+ep.filas.length+" obras";
+    seg.style.setProperty("--era-color", colorEra(ep.subtitulo));
+    seg.style.flexGrow = peso.toFixed(3);
+    seg.innerHTML = '<span class="era-bg"'+(img?' style="background-image:url(&quot;'+escCssUrl(img)+'&quot;)"':'')+'></span>'
+                  + '<span class="era-txt">'+esc(ep.subtitulo)+'</span>'
+                  + '<span class="era-n">'+ep.filas.length+'</span>';
+    cont.appendChild(seg);
   });
-  cont.scrollLeft = anterior;
+  cont.scrollLeft = sl;
   marcarEraActiva();
 }
-cont?0:0;
-function irAEpoca(nombre){
-  const k=normKey(nombre);
-  const t=[...pista.querySelectorAll(".tarjeta")].find(x=>normKey(x.dataset.epoca||"")===k && !x.classList.contains("oculta"));
-  if(t) scrollA(t);
-}
-function marcarEraActiva(){
-  const cont=$("eras"); if(!cont) return;
-  const primera=primeraTarjetaVisible();
-  const epoca = primera ? primera.dataset.epoca : null;
-  [...cont.querySelectorAll(".era-btn")].forEach(b=>b.classList.toggle("activa", normKey(b.dataset.epoca)===normKey(epoca)));
-}
-$("eras").addEventListener("click",e=>{
-  const b=e.target.closest(".era-btn"); if(!b) return;
+$("eraRuler").addEventListener("click",e=>{
+  const b = e.target.closest(".era-seg"); if(!b) return;
   irAEpoca(b.dataset.epoca);
 });
+function irAEpoca(nombre){
+  const k = normKey(nombre);
+  const t = [...pista.querySelectorAll(".tarjeta")].find(x=>normKey(x.dataset.epoca||"")===k && !x.classList.contains("oculta"));
+  if(t) scrollA(t);
+}
+function primeraTarjetaVisible(){
+  const izq = pista.getBoundingClientRect().left+2;
+  const ts = [...pista.querySelectorAll(".tarjeta:not(.oculta)")];
+  return ts.find(t=>t.getBoundingClientRect().right>izq)||ts[0]||null;
+}
+function marcarEraActiva(){
+  const cont = $("eraRuler"); if(!cont) return;
+  const t = primeraTarjetaVisible();
+  const epoca = t ? (t.dataset.epoca||"") : null;
+  [...cont.querySelectorAll(".era-seg")].forEach(b=>b.classList.toggle("activa", normKey(b.dataset.epoca)===normKey(epoca)));
+}
 
 function renderizar(){
   const ancla = (()=>{ const izq=pista.getBoundingClientRect().left+2;
@@ -1258,7 +1350,7 @@ $("filtros").addEventListener("click",e=>{
 });
 
 /* ============================================================
-   SCROLL + NUEVO-v0.8 motion blur
+   SCROLL + motion blur
    ============================================================ */
 let huboDrag=false;
 const PREFIERE_MENOS = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1298,11 +1390,6 @@ pista.addEventListener("wheel",e=>{
   });
 })();
 
-function primeraTarjetaVisible(){
-  const izq=pista.getBoundingClientRect().left+2;
-  const ts=[...pista.querySelectorAll(".tarjeta:not(.oculta)")];
-  return ts.find(t=>t.getBoundingClientRect().right>izq)||ts[0]||null;
-}
 function actualizarUI(){
   const max=pista.scrollWidth-pista.clientWidth;
   $("progreso").style.width=(max>0?(pista.scrollLeft/max)*100:0)+"%";
@@ -1315,7 +1402,6 @@ function actualizarUI(){
   marcarEraActiva();
 }
 
-/* --- motion blur direccional horizontal --- */
 let _pendUI=false, _lastX=0, _lastT=0, _blurActual=0, _blurObjetivo=0, _blurRaf=null, _blurIdle=null;
 function setBlur(v){
   if(!cintaActiva) return;
@@ -1408,14 +1494,25 @@ $("progresoContenedor").addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){
-    if(e.key==="Escape" && document.activeElement===$("bBusqueda")){ $("bBusqueda").value=""; filtraLectura(); }
+    if(e.key==="Escape" && document.activeElement===$("bBusqueda")){ $("bBusqueda").value=""; if(window.filtraLectura) filtraLectura(); }
     return;
   }
-  if(e.key==="Escape"){ cerrarModal(); ["loteFondo","csvFondo","creditosFondo"].forEach(id=>$(id).classList.remove("visible")); $("sugerencias").classList.remove("visible"); return; }
+  if(e.key==="Escape"){
+    cerrarModal();
+    ["loteFondo","csvFondo"].forEach(id=>$(id).classList.remove("visible"));
+    ["ovlTexto","ovlSugerir"].forEach(id=>cerrarOverlay(id));
+    $("sugerencias").classList.remove("visible");
+    return;
+  }
   if(e.ctrlKey&&(e.key==="m"||e.key==="M")){ e.preventDefault(); abrirModal({}); return; }
   if(e.key==="ArrowRight") pista.scrollBy({left:240,behavior:PREFIERE_MENOS?"auto":"smooth"});
   if(e.key==="ArrowLeft")  pista.scrollBy({left:-240,behavior:PREFIERE_MENOS?"auto":"smooth"});
 });
+
+/* botones de la barra superior que también viven en la versión de lectura */
+$("btnCreditos").addEventListener("click",()=>mostrarTextoRemoto("📜 Créditos", GH.rutaCreditos));
+$("btnDMCA").addEventListener("click",()=>mostrarTextoRemoto("⚖️ DMCA · aviso de retirada", GH.rutaDMCA));
+$("btnSugerir").addEventListener("click",abrirSugerir);
 
 /* ============================================================
    IMPORTAR
@@ -1440,17 +1537,23 @@ $("inputArchivo").addEventListener("change",async e=>{
 $("btnLectura").addEventListener("click",()=>{
   const doc=document.documentElement.cloneNode(true);
   const body=doc.querySelector("body");
+
   doc.querySelectorAll("script").forEach(s=>s.remove());
-  doc.querySelectorAll(".btn-tool,.buscador,.btn-borrar,.btn-editar,.nav-btn,.modal-fondo,#inputArchivo,.acciones").forEach(n=>n.remove());
+
+  /* sólo se eliminan los controles de ESCRITURA (por id), no todos los .btn-tool */
+  doc.querySelectorAll("#inputBusqueda,#sugerencias,.buscador,#btnManual,#btnLote,#btnVerificar,"
+    +"#btnVerCSV,#btnSincronizar,#btnSubir,#btnToken,#btnImportar,#inputArchivo,.acciones,"
+    +".btn-editar,.btn-borrar").forEach(n=>n.remove());
   if(!LECTURA_CON_FILTROS) doc.querySelectorAll(".filtros").forEach(n=>n.remove());
+
   body.setAttribute("data-modo","lectura");
-  doc.querySelector("title").textContent="Línea de Tiempo de la Humanidad — solo lectura";
+  doc.querySelector("title").textContent=TITULO_APP+" — solo lectura";
+
   const total=epocas.reduce((a,e)=>a+e.filas.length,0);
   const chip=document.createElement("span");
   chip.className="chip"; chip.textContent="SOLO LECTURA · v"+VERSION+" · "+total+" obras · "+new Date().toLocaleDateString("es-ES");
   const hd=doc.querySelector(".header-derecha"); if(hd) hd.appendChild(chip);
 
-  /* panel de búsqueda propio de la versión de lectura */
   const panel=doc.querySelector("#panelBusqueda");
   if(panel){ panel.hidden=false; }
 
@@ -1460,30 +1563,38 @@ $("btnLectura").addEventListener("click",()=>{
   }));
   const sj=doc.createElement("script"); sj.type="application/json"; sj.id="datos";
   sj.textContent=JSON.stringify(datos).replace(/</g,"\\u003c");
-  const sr=doc.createElement("script"); sr.textContent=CODIGO_LECTURA;
-  body.appendChild(sj); body.appendChild(sr);
 
-  /* tipografías en el clon */
+  const sc=doc.createElement("script"); sc.type="application/json"; sc.id="cfgApp";
+  sc.textContent=JSON.stringify({owner:GH.owner,repo:GH.repo,rama:GH.rama,
+    creditos:GH.rutaCreditos,dmca:GH.rutaDMCA,mail:MAIL_SUGERENCIAS,endpoint:FORM_ENDPOINT});
+
+  const sr=doc.createElement("script"); sr.textContent=CODIGO_LECTURA;
+  body.appendChild(sj); body.appendChild(sc); body.appendChild(sr);
+
   const st=doc.createElement("style");
-  st.textContent = ":root{--f-ui:"+TIPOGRAFIA.ui+";--f-display:"+TIPOGRAFIA.display+";--f-mono:"+TIPOGRAFIA.mono+"}";
+  st.textContent=":root{--f-ui:"+TIPOGRAFIA.ui+";--f-display:"+TIPOGRAFIA.display+";--f-mono:"+TIPOGRAFIA.mono+"}";
   doc.head.appendChild(st);
 
   descargarTexto("<!DOCTYPE html>\n"+doc.outerHTML,"lectura-v"+VERSION+".html","text/html;charset=utf-8");
 });
 
 /* ============================================================
-   NUEVO-v0.8 · CÓDIGO DE LA VERSIÓN DE LECTURA
+   CÓDIGO DE LA VERSIÓN DE LECTURA
    ============================================================ */
 const CODIGO_LECTURA = `
 (function(){
+  var CFG={}; try{ CFG=JSON.parse(document.getElementById('cfgApp').textContent); }catch(e){}
   var pista=document.getElementById('pista'); if(!pista) return;
   var huboDrag=false;
-  var PREF = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var PREF=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function scrollA(el){ var r=el.getBoundingClientRect(), rp=pista.getBoundingClientRect();
     pista.scrollBy({left:r.left-rp.left-16,behavior:PREF?'auto':'smooth'}); }
   function conSigno(n){ return n<0 ? '-'+Math.abs(n) : '+'+n; }
   function norm(s){ return String(s==null?'':s).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/\\s+/g,' ').trim().toUpperCase(); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;,'"':'&quot;',"'":'&#39;'})[c]; }); }
+  function decod(buf){ try{ return new TextDecoder('utf-8').decode(buf).replace(/^\\uFEFF/,''); }catch(e){ return ''; } }
 
   var cinta=document.querySelector('.cinta');
 
@@ -1494,13 +1605,10 @@ const CODIGO_LECTURA = `
     return ts[0]||null;
   }
   function marcarEraActiva(){
-    var cont=document.getElementById('eras'); if(!cont) return;
+    var cont=document.getElementById('eraRuler'); if(!cont) return;
     var t=primeraTarjetaVisible(), epoca=t?t.getAttribute('data-epoca'):null;
-    var btns=cont.querySelectorAll('.era-btn');
-    for(var i=0;i<btns.length;i++){
-      var activa = norm(btns[i].getAttribute('data-epoca'))===norm(epoca);
-      btns[i].classList.toggle('activa',activa);
-    }
+    var segs=cont.querySelectorAll('.era-seg');
+    for(var i=0;i<segs.length;i++) segs[i].classList.toggle('activa', norm(segs[i].getAttribute('data-epoca'))===norm(epoca));
   }
   function info(){
     var max=pista.scrollWidth-pista.clientWidth;
@@ -1510,10 +1618,27 @@ const CODIGO_LECTURA = `
     if(t){
       var a=t.getAttribute('data-anio'), b=t.getAttribute('data-aniofin'), ep=t.getAttribute('data-epoca');
       ind.innerHTML='🕰️ <span>'+(a===''?'Sin fecha':(a===b?conSigno(+a):conSigno(+a)+' – '+conSigno(+b)))+'</span>'
-        +(ep?' <span class="epoca-ind">· '+ep+'</span>':'');
+        +(ep?' <span class="epoca-ind">· '+esc(ep)+'</span>':'');
     } else ind.textContent='—';
     marcarEraActiva();
   }
+
+  /* ---------- navegación inferior ---------- */
+  var bI=document.getElementById('btnIzq'), bD=document.getElementById('btnDer'), prog=document.getElementById('progresoContenedor');
+  function desplaza(dir){ pista.scrollBy({left:dir*pista.clientWidth*0.8, behavior:PREF?'auto':'smooth'}); }
+  if(bI) bI.addEventListener('click',function(){ desplaza(-1); });
+  if(bD) bD.addEventListener('click',function(){ desplaza(1); });
+  if(prog) prog.addEventListener('click',function(e){
+    var r=prog.getBoundingClientRect(), p=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+    pista.scrollTo({left:p*(pista.scrollWidth-pista.clientWidth),behavior:PREF?'auto':'smooth'});
+  });
+  var ruler=document.getElementById('eraRuler');
+  if(ruler) ruler.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.era-seg'):null; if(!b) return;
+    var objetivo=norm(b.getAttribute('data-epoca'));
+    var lista=pista.querySelectorAll('.tarjeta:not(.oculta)');
+    for(var i=0;i<lista.length;i++){ if(norm(lista[i].getAttribute('data-epoca'))===objetivo){ scrollA(lista[i]); return; } }
+  });
 
   /* ---------- motion blur ---------- */
   var lastX=0,lastT=0,actual=0,objetivo=0,raf=null,idle=null;
@@ -1573,26 +1698,19 @@ const CODIGO_LECTURA = `
 
   /* ---------- filtros tipo ---------- */
   var filtros=document.getElementById('filtros');
-  if(filtros) filtros.addEventListener('click',function(e){
-    var b=e.target.closest?e.target.closest('button[data-filtro]'):null; if(!b) return;
-    var btns=filtros.querySelectorAll('button');
-    for(var i=0;i<btns.length;i++) btns[i].classList.remove('activo');
-    b.classList.add('activo');
-    filtraLectura();
-  });
+  function filtroTipoActual(){
+    if(!filtros) return 'todos';
+    var a=filtros.querySelector('button.activo');
+    return a?a.getAttribute('data-filtro'):'todos';
+  }
 
-  /* ---------- NUEVO-v0.8 · buscador de lectura ---------- */
+  /* ---------- buscador de lectura ---------- */
   var bBusqueda=document.getElementById('bBusqueda'),
       bEra=document.getElementById('bEra'),
       bTipo=document.getElementById('bTipo'),
       bInfo=document.getElementById('bInfo'),
       bLimpiar=document.getElementById('bLimpiar');
 
-  function filtroTipoActual(){
-    if(!filtros) return 'todos';
-    var a=filtros.querySelector('button.activo');
-    return a?a.getAttribute('data-filtro'):'todos';
-  }
   function parseaToken(tok){
     var m=tok.match(/^([a-záéíóúñ]+):(.*)$/i);
     if(!m) return {campo:null, valor:tok.toLowerCase()};
@@ -1600,7 +1718,7 @@ const CODIGO_LECTURA = `
     var mapa={director:'director',dir:'director',era:'epoca',epoca:'epoca',tema:'tema',
               año:'anio',anio:'anio',year:'anio',tipo:'tipo',imdb:'imdbid'};
     var c=mapa[campo]||campo;
-    return {campo:['director','epoca','tema','anio','tipo','imdbid'].indexOf(c)>=0?c:null, valor:valor, crudo:tok};
+    return {campo:['director','epoca','tema','anio','tipo','imdbid'].indexOf(c)>=0?c:null, valor:valor};
   }
   function coincideAnio(textos, valor){
     if(!valor) return true;
@@ -1654,40 +1772,150 @@ const CODIGO_LECTURA = `
     pista.scrollLeft=0; info();
   };
 
-  /* poblar selector de eras del buscador */
   if(bEra){
     var vistas={};
     var ts=pista.querySelectorAll('.tarjeta');
     for(var i=0;i<ts.length;i++){
-      var e=ts[i].getAttribute('data-epoca'); if(e && !norm(e) in vistas){ vistas[norm(e)]=1;
+      var e=ts[i].getAttribute('data-epoca');
+      if(e && !(norm(e) in vistas)){ vistas[norm(e)]=1;
         var o=document.createElement('option'); o.value=e; o.textContent=e; bEra.appendChild(o); }
     }
   }
-  if(bBusqueda) bBusqueda.addEventListener('input',function(){ filtraLectura(); });
-  if(bEra) bEra.addEventListener('change',function(){ filtraLectura(); });
-  if(bTipo) bTipo.addEventListener('change',function(){ filtraLectura(); });
+  if(bBusqueda) bBusqueda.addEventListener('input',function(){ window.filtraLectura(); });
+  if(bEra) bEra.addEventListener('change',function(){ window.filtraLectura(); });
+  if(bTipo) bTipo.addEventListener('change',function(){ window.filtraLectura(); });
   if(bLimpiar) bLimpiar.addEventListener('click',function(){
     if(bBusqueda) bBusqueda.value=''; if(bEra) bEra.value=''; if(bTipo) bTipo.value='todos';
-    filtraLectura();
+    window.filtraLectura();
   });
+  if(filtros) filtros.addEventListener('click',function(){ window.filtraLectura(); });
 
-  /* ---------- navegación por eras ---------- */
-  var eras=document.getElementById('eras');
-  if(eras) eras.addEventListener('click',function(e){
-    var b=e.target.closest?e.target.closest('.era-btn'):null; if(!b) return;
-    var objetivo=norm(b.getAttribute('data-epoca'));
-    var lista=pista.querySelectorAll('.tarjeta:not(.oculta)');
-    for(var i=0;i<lista.length;i++){ if(norm(lista[i].getAttribute('data-epoca'))===objetivo){ scrollA(lista[i]); return; } }
-  });
+  /* ---------- overlays: créditos / DMCA / sugerir ---------- */
+  function overlay(id, inner){
+    var f=document.getElementById(id);
+    if(!f){ f=document.createElement('div'); f.className='modal-fondo'; f.id=id; document.body.appendChild(f);
+      f.addEventListener('click',function(e){ if(e.target===f) f.classList.remove('visible'); }); }
+    f.innerHTML=inner; f.classList.add('visible'); return f;
+  }
+  function textoRemoto(titulo, ruta){
+    var f=overlay('ovlTexto','<div class="modal ancho"><h3>'+esc(titulo)+'</h3>'
+      +'<div class="aviso-campos">Fuente: <b>'+esc((CFG.owner||'')+'/'+(CFG.repo||'')+'/'+ruta)+'</b></div>'
+      +'<div class="txt-remoto" id="txtRemoto">Cargando…</div>'
+      +'<div class="modal-botones"><button class="btn-cancelar" data-cerrar> Cerrar</button></div>');
+    f.querySelector('[data-cerrar]').addEventListener('click',function(){ f.classList.remove('visible'); });
+    var caja=f.querySelector('#txtRemoto');
+    var u1='https://raw.githubusercontent.com/'+CFG.owner+'/'+CFG.repo+'/'+(CFG.rama||'main')+'/'+ruta+'?t='+Date.now();
+    fetch(u1,{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.arrayBuffer(); })
+      .then(function(b){ caja.textContent=decod(b); })
+      .catch(function(){
+        var u2='https://'+CFG.owner+'.github.io/'+CFG.repo+'/'+ruta+'?t='+Date.now();
+        fetch(u2,{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.arrayBuffer(); })
+          .then(function(b){ caja.textContent=decod(b); })
+          .catch(function(){ caja.textContent='No se pudo cargar '+ruta+'.'; });
+      });
+  }
+
+  var CAMPOS_SUG=[['nombre','nombre de la obra *',1],['anio','año de estreno',0],['tipo','tipo (Película / Documental)',0],
+                   ['director','director',0],['epoca','época / periodo histórico',0],['periodo','periodo retratado',0],
+                   ['rigor','rigor histórico (1-10)',0],['link','enlace (IMDb / tráiler)',0],
+                   ['sinopsis','sinopsis',1],['nota','nota / por qué merece la pena',1]];
+  function sugerir(){
+    var h='<div class="modal"><h3>💡 Sugerir película</h3>'
+      +'<div class="aviso-campos">Se preparará un correo a <b>'+esc(CFG.mail||'')+'</b> con tus datos.</div>';
+    for(var i=0;i<CAMPOS_SUG.length;i++){
+      var c=CAMPOS_SUG[i];
+      h+='<label>'+esc(c[1])+'</label>'+(c[2]?'<textarea data-campo="'+c[0]+'" rows="3"></textarea>':'<input type="text" data-campo="'+c[0]+'">');
+    }
+    h+='<div class="modal-botones"><button class="btn-cancelar" data-cerrar>Cancelar</button>'
+      +'<button class="btn-sec" id="sugCopiar">📋 Copiar</button>'
+      +'<button class="btn-guardar" id="sugEnviar">✉️ Enviar correo</button></div></div>';
+
+    var f=overlay('ovlSugerir',h);
+    f.querySelector('[data-cerrar]').addEventListener('click',function(){ f.classList.remove('visible'); });
+    function valores(){ var o={}; var els=f.querySelectorAll('[data-campo]');
+      for(var i=0;i<els.length;i++){ o[els[i].getAttribute('data-campo')]=els[i].value.trim(); } return o; }
+    function cuerpo(){ var o=valores(); var l=[];
+      l.push('Sugerencia enviada desde: '+(document.title||''));
+      for(var i=0;i<CAMPOS_SUG.length;i++){ var c=CAMPOS_SUG[i]; l.push(c[1].replace(' *','')+': '+(o[c[0]]||'—')); }
+      l.push('','(Enviado el '+new Date().toLocaleString('es-ES')+')');
+      return l.join('\\n'); }
+
+    f.querySelector('#sugCopiar').addEventListener('click',function(){
+      var txt='Para: '+(CFG.mail||'')+'\\nAsunto: Sugerencia de película\\n\\n'+cuerpo();
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ alert('Copiado al portapapeles.'); }); }
+      else { prompt('Copia el texto y envíalo a '+(CFG.mail||''), txt); }
+    });
+    f.querySelector('#sugEnviar').addEventListener('click',function(){
+      var o=valores();
+      if(!o.nombre){ alert('El nombre de la obra es obligatorio.'); var f0=f.querySelector('[data-campo="nombre"]'); if(f0) f0.focus(); return; }
+      if(CFG.endpoint){
+        var payload={'_subject':'Sugerencia de película: '+o.nombre,'_template':'table'};
+        for(var k in o) payload[k]=o[k];
+        fetch(CFG.endpoint,{method:'POST',headers:{'Accept':'application/json'},body:JSON.stringify(payload)}).then(function(){}).catch(function(){});
+      }
+      location.href='mailto:'+(CFG.mail||'')+'?subject='+encodeURIComponent('Sugerencia de película: '+(o.nombre||'(sin título)'))
+                   +'&body='+encodeURIComponent(cuerpo());
+      setTimeout(function(){ f.classList.remove('visible'); },600);
+    });
+  }
+
+  var bCr=document.getElementById('btnCreditos'), bDm=document.getElementById('btnDMCA'), bSg=document.getElementById('btnSugerir');
+  if(bCr) bCr.addEventListener('click',function(){ textoRemoto('📜 Créditos', CFG.creditos||'creditos.txt'); });
+  if(bDm) bDm.addEventListener('click',function(){ textoRemoto('⚖️ DMCA · aviso de retirada', CFG.dmca||'DCMA.txt'); });
+  if(bSg) bSg.addEventListener('click',sugerir);
 
   document.addEventListener('keydown',function(e){
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){
+      if(e.key==='Escape' && document.activeElement===bBusqueda){ bBusqueda.value=''; window.filtraLectura(); }
+      return;
+    }
+    if(e.key==='Escape'){ ['ovlTexto','ovlSugerir'].forEach(function(id){ var f=document.getElementById(id); if(f) f.classList.remove('visible'); }); return; }
     if(e.key==='ArrowRight') pista.scrollBy({left:240,behavior:PREF?'auto':'smooth'});
     if(e.key==='ArrowLeft')  pista.scrollBy({left:-240,behavior:PREF?'auto':'smooth'});
   });
+
   window.addEventListener('resize',info);
-  filtraLectura();
+  window.filtraLectura();
 })();
 `;
+
+/* ============================================================
+   TIPOGRAFÍA · OPCIÓN 8 (Google Fonts)
+   ============================================================ */
+function inyectarTipografia(){
+  const r = document.documentElement.style;
+  r.setProperty("--f-ui", TIPOGRAFIA.ui);
+  r.setProperty("--f-display", TIPOGRAFIA.display);
+  r.setProperty("--f-mono", TIPOGRAFIA.mono);
+
+  const fams = (TIPOGRAFIA.google || []).map(s=>String(s||"").trim()).filter(Boolean);
+  if(!fams.length) return;
+
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.id  = "fuentesGoogle";
+  link.href = "https://fonts.googleapis.com/css2?"
+            + fams.map(f=>"family="+f.trim()).join("&")
+            + "&display=swap";
+  document.head.appendChild(link);
+
+  /* si Google Fonts no responde (sin red, bloqueo…), se queda en la pila de respaldo */
+  if(!TIPOGRAFIA.avisarSiFalla || !document.fonts || !document.fonts.ready) return;
+  const primera = fams[0].split(":")[0].replace(/\+/g," ");
+  const timeout = new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),6000));
+  Promise.race([document.fonts.ready, timeout])
+    .then(()=>document.fonts.load('700 1rem "'+primera+'"'))
+    .then(list=>{
+      if(!list || !list.length) throw new Error("no cargada");
+      setEstado(s => s + " · 🔤 " + primera);
+    })
+    .catch(()=>{
+      document.documentElement.style.setProperty("--f-display",
+        'Georgia,"Palatino Linotype","Book Antiqua","Times New Roman",serif');
+      setEstado(s => s + " · ⚠️ fuente no disponible (respaldo serif)");
+    });
+}
+function setEstado(s){ /* alias interno por si se llama con función */ }
 
 /* ============================================================
    ARRANQUE
@@ -1705,22 +1933,9 @@ function volcarAlCerrar(){ if(sucioNube && tokenGH()) escribirNube(); }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") volcarAlCerrar(); });
 window.addEventListener("pagehide", volcarAlCerrar);
 
-/* NUEVO-v0.8 · aplicar tipografías y webfont opcional -------- */
-function aplicarTipografia(){
-  const r=document.documentElement.style;
-  r.setProperty("--f-ui", TIPOGRAFIA.ui);
-  r.setProperty("--f-display", TIPOGRAFIA.display);
-  r.setProperty("--f-mono", TIPOGRAFIA.mono);
-  if(TIPOGRAFIA.webfont){
-    const l=document.createElement("link");
-    l.rel="stylesheet";
-    l.href="https://fonts.googleapis.com/css2?family="+encodeURIComponent(TIPOGRAFIA.webfont).replace(/%20/g,"+")+"&display=swap";
-    document.head.appendChild(l);
-  }
-}
-
 (async function iniciar(){
-  aplicarTipografia();
+  document.title = TITULO_APP;
+  inyectarTipografia();
   $("loteNColumnas").textContent = CAMPOS.length;
   $("csvNColumnas").textContent  = CAMPOS.length;
   poblarSelectEpocas($("mEpoca"));
